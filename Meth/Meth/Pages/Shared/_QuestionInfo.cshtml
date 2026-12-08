@@ -1,0 +1,79 @@
+@model Meth.ViewModels.QuestionInfoViewModel
+@*
+    Reusable question-information disclosure (issue #49). Used in review and practice:
+
+        <partial name="_QuestionInfo" model="QuestionInfoViewModel.FromQuestion(question, context)" />
+
+    Accessibility (WAI-ARIA disclosure pattern):
+    - a native <button> toggles the panel, so Enter and Space work and it is in the tab order;
+    - aria-expanded on the button exposes the state, aria-controls points at the panel;
+    - the panel uses the hidden attribute (removed from the accessibility tree when collapsed);
+    - wwwroot/js/question-info.js wires up every [data-question-info-toggle], including markup
+      inserted later by partial/handler requests; without JavaScript the panel is shown open
+      (see the <noscript> rule in _Layout.cshtml).
+
+    Hints and solution are only rendered when the view model carries them; the view model is
+    built from the viewing context on the server (QuestionContentVisibility, contract §7).
+    All question text is HTML-encoded by Razor; data-math marks it for KaTeX rendering (§6).
+*@
+@{
+    var expanded = Model.InitiallyExpanded;
+    var hintsHeadingId = Model.DomId + "-hints-heading";
+    var solutionHeadingId = Model.DomId + "-solution-heading";
+}
+<section class="question-info" data-question-info>
+    <button type="button"
+            class="question-info__toggle"
+            id="@Model.ToggleId"
+            aria-expanded="@(expanded ? "true" : "false")"
+            aria-controls="@Model.PanelId"
+            data-question-info-toggle>
+        <span class="question-info__chevron" aria-hidden="true"></span>
+        <span class="question-info__toggle-label">Question information</span>
+    </button>
+
+    <div class="question-info__panel"
+         id="@Model.PanelId"
+         role="region"
+         aria-labelledby="@Model.ToggleId"
+         hidden="@(expanded ? null : "hidden")">
+        <dl class="question-info__meta">
+            <div class="question-info__meta-item">
+                <dt>Topic</dt>
+                <dd>@Model.TopicName</dd>
+            </div>
+            <div class="question-info__meta-item">
+                <dt>Difficulty</dt>
+                <dd>
+                    <span class="question-info__difficulty question-info__difficulty--@Model.DifficultyCssModifier">@Model.DifficultyLabel</span>
+                </dd>
+            </div>
+        </dl>
+
+        @if (Model.HasHints)
+        {
+            <div class="question-info__section">
+                <div class="question-info__heading" role="heading" aria-level="@Model.HeadingLevel" id="@hintsHeadingId">Hints</div>
+                <ol class="question-info__list" aria-labelledby="@hintsHeadingId">
+                    @foreach (var hint in Model.Hints!)
+                    {
+                        <li class="question-info__text" data-math>@hint</li>
+                    }
+                </ol>
+            </div>
+        }
+
+        @if (Model.HasSolution)
+        {
+            <div class="question-info__section">
+                <div class="question-info__heading" role="heading" aria-level="@Model.HeadingLevel" id="@solutionHeadingId">Worked solution</div>
+                <ol class="question-info__list" aria-labelledby="@solutionHeadingId">
+                    @foreach (var step in Model.Solution!)
+                    {
+                        <li class="question-info__text" data-math>@step</li>
+                    }
+                </ol>
+            </div>
+        }
+    </div>
+</section>
