@@ -8,6 +8,14 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Meth.styles.css" asp-append-version="true" />
+    <noscript>
+        <style>
+            /* Without JavaScript the question-information toggle cannot work: show the panel open. */
+            .question-info__panel[hidden] { display: block; }
+            .question-info__panel { border-top: 1px solid var(--bs-border-color, #dee2e6); border-radius: 0.375rem; }
+            .question-info__toggle { display: none !important; }
+        </style>
+    </noscript>
 </head>
 <body>
     <header>
@@ -47,6 +55,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/question-info.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

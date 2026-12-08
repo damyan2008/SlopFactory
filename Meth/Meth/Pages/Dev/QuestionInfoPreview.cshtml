@@ -1,0 +1,19 @@
+@page
+@model Meth.Pages.Dev.QuestionInfoPreviewModel
+@{
+    ViewData["Title"] = "Question information preview";
+}
+
+<h1 class="h3">Question information preview</h1>
+<p class="text-muted">Development only. Each card shows what the server sends in that viewing context.</p>
+
+@foreach (var sample in Model.Samples)
+{
+    <article class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5 card-title">@sample.Title</h2>
+            <p class="mb-2">Solve $x^2 + 6 = 5x$.</p>
+            <partial name="_QuestionInfo" model="sample.Info" />
+        </div>
+    </article>
+}
