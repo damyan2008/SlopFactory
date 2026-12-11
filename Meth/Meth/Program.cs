@@ -1,4 +1,5 @@
 using Meth.Data;
+using Meth.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,9 +7,19 @@ namespace Meth
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            var provisionAdmin = args.Length > 0 && args[0] == "--provision-admin";
+            var provisionTeacher = args.Length > 0 && args[0] == "--provision-teacher";
+            if (provisionTeacher && (args.Length < 2 || args[1].StartsWith("--")))
+            {
+                Console.Error.WriteLine("Usage: --provision-teacher <email>");
+                Environment.ExitCode = 1;
+                return;
+            }
+
+            var configurationArgs = provisionTeacher ? args[2..] : provisionAdmin ? args[1..] : args;
+            var builder = WebApplication.CreateBuilder(configurationArgs);
 
             // Add services to the container.
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -17,10 +28,43 @@ namespace Meth
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
             builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddRazorPages();
 
             var app = builder.Build();
+
+            if (provisionAdmin || provisionTeacher)
+            {
+                await using (app)
+                {
+                    await using var scope = app.Services.CreateAsyncScope();
+                    try
+                    {
+                        await IdentityBootstrap.EnsureRolesAsync(scope.ServiceProvider);
+                        if (provisionTeacher)
+                        {
+                            Console.WriteLine(await IdentityBootstrap.ProvisionTeacherAsync(scope.ServiceProvider, args[1]));
+                        }
+                        else
+                        {
+                            await IdentityBootstrap.ProvisionAdminAsync(scope.ServiceProvider, app.Configuration);
+                            Console.WriteLine("Identity roles and admin account are ready.");
+                        }
+                    }
+                    catch (InvalidOperationException exception)
+                    {
+                        Console.Error.WriteLine(exception.Message);
+                        Environment.ExitCode = 1;
+                    }
+                }
+                return;
+            }
+
+            await using (var scope = app.Services.CreateAsyncScope())
+            {
+                await IdentityBootstrap.EnsureRolesAsync(scope.ServiceProvider);
+            }
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
@@ -45,7 +89,7 @@ namespace Meth
             app.MapRazorPages()
                .WithStaticAssets();
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
