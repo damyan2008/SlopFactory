@@ -6,7 +6,30 @@
 
 <h1>Tests</h1>
 
-@if (Model.Tests.Count == 0)
+@if (Model.Tests.Count > 0 || Model.Search is not null)
+{
+    <form method="get" asp-page="/Tests/Index" role="search" class="mb-3">
+        <label for="search" class="form-label">Search by title</label>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="search" id="search" name="search" value="@Model.Search" maxlength="@Meth.Models.QuestionContract.TestTitleMaxLength"
+                   class="form-control w-auto flex-grow-1" />
+            <button type="submit" class="btn btn-primary">Search</button>
+            @if (Model.Search is not null)
+            {
+                <a asp-page="/Tests/Index">Show all tests</a>
+            }
+        </div>
+    </form>
+}
+
+@if (Model.Tests.Count == 0 && Model.Search is not null)
+{
+    <div class="border rounded p-4 text-center">
+        <h2 class="h5 text-break">No tests match "@Model.Search"</h2>
+        <p class="mb-0">Check the spelling or try a shorter part of the title.</p>
+    </div>
+}
+else if (Model.Tests.Count == 0)
 {
     <div class="border rounded p-4 text-center">
         <h2 class="h5">No tests available yet</h2>

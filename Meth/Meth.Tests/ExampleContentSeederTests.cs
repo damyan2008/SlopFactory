@@ -1,8 +1,8 @@
 using System.Text.Json;
+using Meth.Data;
 using Meth.Data.Seeding;
 using Meth.Identity;
 using Meth.Models;
-using Meth.Services;
 using Meth.Validation;
 using Microsoft.EntityFrameworkCore;
 
@@ -71,7 +71,7 @@ namespace Meth.Tests
                 ownTest.Questions.Add(new TestQuestion { QuestionId = example.QuestionIds[0], Position = 1 });
                 db.Tests.Add(ownTest);
                 await db.SaveChangesAsync();
-                attemptId = (await new AttemptService(db).CreateAsync(student.Id, example.Id, DateTime.UtcNow)).Id;
+                attemptId = (await CreateAttemptAsync(db, student.Id, example.Id)).Id;
             }
             await using (var db = fixture.CreateContext())
             {
@@ -92,7 +92,7 @@ namespace Meth.Tests
             await AssertOrderAsync(example);
             Assert.Equal(ExampleContent.Load().Questions.Count, await reloaded.Questions.CountAsync());
             Assert.Equal(1, await reloaded.TestQuestions.CountAsync(link => link.TestId == ownTest.Id));
-            var attempt = await new AttemptService(reloaded).LoadAsync(attemptId);
+            var attempt = await LoadAttemptAsync(reloaded, attemptId);
             Assert.Equal(example.Id, attempt.TestId);
             Assert.Equal(example.QuestionIds, attempt.Questions.OrderBy(question => question.Position).Select(question => question.OriginalQuestionId));
         }
@@ -137,10 +137,9 @@ namespace Meth.Tests
                 var student = new ApplicationUser { UserName = "student" };
                 db.Users.Add(student);
                 await db.SaveChangesAsync();
-                var service = new AttemptService(db);
-                var active = await service.CreateAsync(student.Id, test.Id, DateTime.UtcNow);
+                var active = await CreateAttemptAsync(db, student.Id, test.Id);
                 active.SaveAnswer(active.Questions.First().Id, "A");
-                var submitted = await service.CreateAsync(student.Id, test.Id, DateTime.UtcNow);
+                var submitted = await CreateAttemptAsync(db, student.Id, test.Id);
                 var answered = submitted.Questions.First();
                 submitted.SaveAnswer(answered.Id, "B");
                 submitted.FinalizeAttempt(
@@ -265,10 +264,25 @@ namespace Meth.Tests
             });
         }
 
+        private static async Task<TestAttempt> CreateAttemptAsync(ApplicationDbContext db, Guid studentId, Guid testId)
+        {
+            var test = await db.Tests.AsNoTracking()
+                .Include(test => test.Questions).ThenInclude(link => link.Question).ThenInclude(question => question.Topic)
+                .SingleAsync(test => test.Id == testId);
+            var attempt = TestAttempt.Create(studentId, test, DateTime.UtcNow);
+            db.TestAttempts.Add(attempt);
+            await db.SaveChangesAsync();
+            return attempt;
+        }
+
+        private static Task<TestAttempt> LoadAttemptAsync(ApplicationDbContext db, Guid id) =>
+            db.TestAttempts.Include(attempt => attempt.Questions).ThenInclude(question => question.Answer)
+                .SingleAsync(attempt => attempt.Id == id);
+
         private async Task<string> ReadAttemptAsync(Guid id)
         {
             await using var db = fixture.CreateContext();
-            var attempt = await new AttemptService(db).LoadAsync(id);
+            var attempt = await LoadAttemptAsync(db, id);
             return JsonSerializer.Serialize(new
             {
                 attempt.TestId, attempt.Title, attempt.Description, attempt.State, attempt.CompletedAtUtc,

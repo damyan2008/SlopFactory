@@ -93,6 +93,55 @@ namespace Meth.Tests
             }
         }
 
+        [Fact]
+        public async Task Search_matches_part_of_the_title_without_case_and_treats_wildcards_as_text()
+        {
+            var algebra = await AddTestAsync("Advanced Algebra", isPublished: true, "Algebra");
+            var fractions = await AddTestAsync("Обикновени дроби", isPublished: true, "Fractions");
+            var percent = await AddTestAsync("Score 100% [A_1]", isPublished: true, "Percent");
+            await AddTestAsync("Algebra draft", isPublished: false, "Draft");
+            var all = new[] { algebra, fractions, percent }.Order().ToArray();
+
+            Assert.Equal(all, await SearchAsync(null));
+            Assert.Equal(all, await SearchAsync(" \t "));
+            Assert.Equal(new[] { algebra }, await SearchAsync("  aLGEBRA "));
+            Assert.Equal(new[] { fractions }, await SearchAsync("ДРОБИ"));
+            Assert.Equal(new[] { percent }, await SearchAsync("%"));
+            Assert.Equal(new[] { percent }, await SearchAsync("_"));
+            Assert.Equal(new[] { percent }, await SearchAsync("[a"));
+            Assert.Empty(await SearchAsync("' OR 1=1 --"));
+            Assert.Empty(await SearchAsync(new string('a', QuestionContract.TestTitleMaxLength + 1)));
+        }
+
+        [Fact]
+        public async Task Search_page_keeps_the_query_and_explains_when_nothing_matches()
+        {
+            await AddTestAsync("Easy equations", isPublished: true, "Equations");
+            await AddTestAsync("Geometry", isPublished: true, "Geometry");
+
+            var found = await client.GetStringAsync("/Tests?search=%20EQUA%20");
+            Assert.Contains("value=\"EQUA\"", found);
+            Assert.Contains("Easy equations", found);
+            Assert.DoesNotContain(">Geometry</a>", found);
+
+            var missing = await client.GetStringAsync("/Tests?search=%3Cb%3Enone");
+            Assert.Contains("value=\"&lt;b&gt;none\"", missing);
+            Assert.Contains("No tests match \"&lt;b&gt;none\"", missing);
+            Assert.DoesNotContain("<b>none", missing);
+            Assert.DoesNotContain("No tests available yet", missing);
+
+            var blank = await client.GetStringAsync("/Tests?search=%20%20");
+            Assert.Contains("Easy equations", blank);
+            Assert.Contains(">Geometry</a>", blank);
+            Assert.DoesNotContain("Show all tests", blank);
+        }
+
+        private async Task<Guid[]> SearchAsync(string? search)
+        {
+            await using var db = fixture.CreateContext();
+            return (await new TestCatalogueService(db).ListAsync(search)).Select(test => test.Id).Order().ToArray();
+        }
+
         private Task<Guid> AddTestAsync(string title, bool isPublished, params string[] topics) =>
             AddTestAsync(title, isPublished, Difficulty.Medium, topics);
 
