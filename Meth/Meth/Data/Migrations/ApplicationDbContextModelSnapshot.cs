@@ -258,6 +258,25 @@ namespace Meth.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Meth.Models.Class", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Classes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Classes_Name_NotBlank", "LEN([Name]) > 0");
+                        });
+                });
+
             modelBuilder.Entity("Meth.Models.Question", b =>
                 {
                     b.Property<Guid>("Id")
@@ -324,6 +343,36 @@ namespace Meth.Data.Migrations
 
                             t.HasCheckConstraint("CK_Questions_Type", "[Type] IN (N'SingleChoice', N'Numeric', N'ShortText')");
                         });
+                });
+
+            modelBuilder.Entity("Meth.Models.StudentClass", b =>
+                {
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ClassId", "StudentId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("StudentClasses");
+                });
+
+            modelBuilder.Entity("Meth.Models.TeacherClass", b =>
+                {
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ClassId", "TeacherId");
+
+                    b.HasIndex("TeacherId");
+
+                    b.ToTable("TeacherClasses");
                 });
 
             modelBuilder.Entity("Meth.Models.Test", b =>
@@ -591,6 +640,44 @@ namespace Meth.Data.Migrations
                     b.Navigation("Topic");
                 });
 
+            modelBuilder.Entity("Meth.Models.StudentClass", b =>
+                {
+                    b.HasOne("Meth.Models.Class", "Class")
+                        .WithMany("Students")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Meth.Identity.ApplicationUser", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("Meth.Models.TeacherClass", b =>
+                {
+                    b.HasOne("Meth.Models.Class", "Class")
+                        .WithMany("Teachers")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Meth.Identity.ApplicationUser", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Teacher");
+                });
+
             modelBuilder.Entity("Meth.Models.TestAttempt", b =>
                 {
                     b.HasOne("Meth.Identity.ApplicationUser", null)
@@ -660,6 +747,13 @@ namespace Meth.Data.Migrations
                 {
                     b.Navigation("Answer")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Meth.Models.Class", b =>
+                {
+                    b.Navigation("Students");
+
+                    b.Navigation("Teachers");
                 });
 
             modelBuilder.Entity("Meth.Models.Question", b =>

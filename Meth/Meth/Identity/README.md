@@ -1,6 +1,6 @@
 # Identity roles and access policy
 
-This is the implementation reference for issue #22 and the setup instructions for #23 and #24.
+This is the implementation reference for issue #22 and the setup instructions for #23, #24, and #25.
 The role names are Student, Parent, Teacher, and Admin.
 
 ## Student and teacher visibility
@@ -80,7 +80,38 @@ dotnet run --project Meth --launch-profile https
 ```
 
 Role setup uses the existing Identity tables and preserves existing role memberships.
-Class persistence and server enforcement belong to issue #25.
+Class persistence and server enforcement are implemented by issue #25.
+
+## Server integration for issue #25
+
+The scoped services are registered in Program. Razor handlers pass their authenticated
+`User` principal to these services. Ownership comes from that principal and the persisted
+attempt, and class visibility comes from current database memberships.
+
+- `StudentAccessService.VisibleStudents(User)` scopes directory results and counts.
+- `ReadableProfiles(User)` permits the caller's own profile, assigned students for teachers,
+  and all accounts for admins.
+- `ReadableAttempts(User)` permits Student owners to read their attempts and permits teachers
+  and admins to review eligible submitted work.
+- `EditableAttempts(User)` scopes write operations to Student owners of active attempts.
+- `AttemptService.CreateAsync(User, testId, startedAtUtc)` creates an owned snapshot from a
+  published test. `LoadAsync(User, attemptId)` loads an authorized untracked read model.
+- `AttemptService.SaveAnswerAsync(User, attemptId, questionId, answer)` saves an owner-scoped
+  draft in a transaction. Foreign question IDs and finalized attempts are rejected.
+- `ClassAssignmentService.CreateAsync`, `SetTeacherAsync`, `SetStudentAsync`, and `DeleteAsync`
+  require a current Admin membership. Set operations accept an `assigned` flag and are
+  repeatable. New assignments require the target Teacher or Student role respectively.
+
+Handlers project scoped profile and directory queries into view models before rendering.
+Missing or inaccessible resources are handled as not found. A denied privileged operation
+is handled as forbidden, with authentication challenges for guests.
+Read queries are untracked. Role and assignment predicates execute in the database on every
+request, including when a cookie still carries a revoked role.
+
+Teachers review finalized work. Admins can also review retained finalized attempts whose
+student account was deleted. Live Student ownership is required for editing active work.
+Individual account changes continue through Identity's authenticated account-management flow,
+which resolves the account from the principal.
 
 ## Provision a teacher
 
