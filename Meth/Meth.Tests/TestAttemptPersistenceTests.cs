@@ -75,20 +75,20 @@ namespace Meth.Tests
                 var attempt = TestAttempt.Create(studentId, await LoadTestAsync(db, testId), DateTime.UtcNow);
                 attempt.FinalizeAttempt(attempt.Questions.ToDictionary(question => question.Id, _ => 0), DateTime.UtcNow);
                 db.TestAttempts.Add(attempt);
-                await AssertRejectedAsync(() => db.SaveChangesAsync(), 51000);
+                await SqlAssert.RejectedAsync(() => db.SaveChangesAsync(), 51000);
             }
 
             var id = await CreateAttemptAsync(studentId, testId, finalize: true);
             await using var raw = fixture.CreateContext();
-            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+            await SqlAssert.RejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE TestAttempts SET State = N'Active', CompletedAtUtc = NULL, TotalPoints = NULL WHERE Id = {id}"), 51001);
-            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+            await SqlAssert.RejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE TestAttempts SET TotalPoints = 0 WHERE Id = {id}"), 51001);
-            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+            await SqlAssert.RejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE TestAttempts SET CompletedAtUtc = SYSUTCDATETIME() WHERE Id = {id}"), 51001);
-            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+            await SqlAssert.RejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE a SET PointsAwarded = 0 FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}"), 51004);
-            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+            await SqlAssert.RejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE a SET SubmittedAnswer = N'9' FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}"), 51004);
 
             var saved = await LoadAttemptAsync(raw, id);
@@ -103,19 +103,19 @@ namespace Meth.Tests
             var id = await CreateAttemptAsync(studentId, testId);
             await using var raw = fixture.CreateContext();
             // Answers are still unscored.
-            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+            await SqlAssert.RejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE TestAttempts SET State = N'Finalized', CompletedAtUtc = SYSUTCDATETIME(), TotalPoints = 0 WHERE Id = {id}"), 51002);
             // Points must be 0 or the question's own maximum (question 1 is worth 2, question 2 is worth 3).
             await raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE a SET SubmittedAnswer = N'7' FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}");
-            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+            await SqlAssert.RejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE a SET PointsAwarded = 1 FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}"), 51003);
-            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+            await SqlAssert.RejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE a SET PointsAwarded = 3 FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id} AND q.Position = 1"), 51003);
             await raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE a SET PointsAwarded = q.MaxPoints FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}");
             // The total must equal the sum of the awarded points (2 + 3).
-            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+            await SqlAssert.RejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE TestAttempts SET State = N'Finalized', CompletedAtUtc = SYSUTCDATETIME(), TotalPoints = 4 WHERE Id = {id}"), 51002);
             await raw.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE TestAttempts SET State = N'Finalized', CompletedAtUtc = SYSUTCDATETIME(), TotalPoints = 5 WHERE Id = {id}");
@@ -372,14 +372,6 @@ namespace Meth.Tests
             }
             await db.SaveChangesAsync();
             return attempt.Id;
-        }
-
-        private static async Task AssertRejectedAsync(Func<Task> action, int errorNumber)
-        {
-            var exception = await Record.ExceptionAsync(action);
-            var sql = exception as Microsoft.Data.SqlClient.SqlException ?? exception?.InnerException as Microsoft.Data.SqlClient.SqlException;
-            Assert.True(sql is not null, $"Expected SQL error {errorNumber}, got {exception?.GetType().Name ?? "no exception"}: {exception?.Message}");
-            Assert.Equal(errorNumber, sql.Number);
         }
 
         private static Task<TestAttempt> LoadAttemptAsync(ApplicationDbContext db, Guid id) =>

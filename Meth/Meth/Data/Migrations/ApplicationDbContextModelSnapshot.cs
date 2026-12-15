@@ -254,12 +254,16 @@ namespace Meth.Data.Migrations
 
                     b.ToTable("AttemptQuestions", null, t =>
                         {
+                            t.HasTrigger("TR_AttemptQuestions_Snapshot");
+
                             t.HasCheckConstraint("CK_AttemptQuestions_Content", "[Position] >= 1 AND [MaxPoints] BETWEEN 1 AND 20 AND [Difficulty] BETWEEN 1 AND 3 AND [ContractVersion] >= 1 AND LEN([Text]) > 0 AND LEN([TopicName]) > 0");
 
                             t.HasCheckConstraint("CK_AttemptQuestions_Json", "ISJSON([AnswerConfig]) = 1 AND LEFT(LTRIM([AnswerConfig]), 1) = N'{' AND ISJSON([Hints]) = 1 AND LEFT(LTRIM([Hints]), 1) = N'[' AND ISJSON([Solution]) = 1 AND LEFT(LTRIM([Solution]), 1) = N'['");
 
                             t.HasCheckConstraint("CK_AttemptQuestions_Type", "[Type] IN (N'SingleChoice', N'Numeric', N'ShortText')");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("Meth.Models.Class", b =>
@@ -482,6 +486,8 @@ namespace Meth.Data.Migrations
                     b.ToTable("TestAttempts", null, t =>
                         {
                             t.HasTrigger("TR_TestAttempts_Lifecycle");
+
+                            t.HasTrigger("TR_TestAttempts_Snapshot");
 
                             t.HasCheckConstraint("CK_TestAttempts_Content", "LEN([Title]) > 0 AND [QuestionCount] > 0 AND [MaxPoints] >= [QuestionCount] AND [Difficulty] BETWEEN 1 AND 3");
 
