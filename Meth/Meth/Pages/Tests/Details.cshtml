@@ -1,0 +1,14 @@
+@page "/Tests/{id:guid}"
+@model Meth.Pages.Tests.DetailsModel
+@{
+    ViewData["Title"] = Model.Test.Title;
+}
+
+<p><a asp-page="/Tests/Index">All tests</a></p>
+<h1>@Model.Test.Title</h1>
+@if (!string.IsNullOrWhiteSpace(Model.Test.Description))
+{
+    <p>@Model.Test.Description</p>
+}
+<partial name="_TestSummary" model="Model.Test" />
+<p class="mt-2"><strong>Maximum points:</strong> @Model.Test.MaxPoints</p>

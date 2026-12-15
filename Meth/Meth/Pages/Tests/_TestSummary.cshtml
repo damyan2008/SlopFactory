@@ -1,0 +1,17 @@
+@model Meth.ViewModels.TestSummary
+<dl class="question-info__meta">
+    <div class="question-info__meta-item">
+        <dt>Difficulty</dt>
+        <dd>
+            <span class="question-info__difficulty question-info__difficulty--@Model.Difficulty.ToString().ToLowerInvariant()">@Model.Difficulty</span>
+        </dd>
+    </div>
+    <div class="question-info__meta-item">
+        <dt>Questions</dt>
+        <dd>@Model.QuestionCount</dd>
+    </div>
+    <div class="question-info__meta-item">
+        <dt>@(Model.Topics.Count() == 1 ? "Topic" : "Topics")</dt>
+        <dd>@string.Join(", ", Model.Topics)</dd>
+    </div>
+</dl>
