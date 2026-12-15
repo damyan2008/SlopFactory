@@ -36,6 +36,8 @@ namespace Meth
             builder.Services.AddRazorPages();
             builder.Services.AddScoped<AttemptService>();
             builder.Services.AddScoped<TestCatalogueService>();
+            builder.Services.AddScoped<StudentAccessService>();
+            builder.Services.AddScoped<ClassAssignmentService>();
             builder.Services.AddScoped<StudentRegistrationService>();
 
             var app = builder.Build();

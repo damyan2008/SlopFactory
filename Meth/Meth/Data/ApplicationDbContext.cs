@@ -16,6 +16,9 @@ namespace Meth.Data
         public DbSet<TestAttempt> TestAttempts => Set<TestAttempt>();
         public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
         public DbSet<AttemptAnswer> AttemptAnswers => Set<AttemptAnswer>();
+        public DbSet<Class> Classes => Set<Class>();
+        public DbSet<TeacherClass> TeacherClasses => Set<TeacherClass>();
+        public DbSet<StudentClass> StudentClasses => Set<StudentClass>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

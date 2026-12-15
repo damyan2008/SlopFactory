@@ -2,7 +2,7 @@ using System.Security.Claims;
 using System.Text.RegularExpressions;
 using Meth.Data;
 using Meth.Identity;
-using Meth.Services;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -52,8 +52,8 @@ namespace Meth.Tests
                 var source = await db.Tests.Include(test => test.Questions).ThenInclude(link => link.Question)
                     .ThenInclude(question => question.Topic).SingleAsync();
                 Assert.NotEqual(Guid.Empty, source.Id);
-                var service = new AttemptService(db);
-                var live = await service.LoadAsync(Guid.Parse("aaaaaaaa-0000-0000-0000-000000000001"));
+
+                var live = await LoadAttemptAsync(db, Guid.Parse("aaaaaaaa-0000-0000-0000-000000000001"));
                 Assert.Equal(student.Id, live.StudentId);
                 Assert.Equal(student.Id, live.StudentReference);
                 Assert.Equal(source.Id, live.TestId);
@@ -63,7 +63,7 @@ namespace Meth.Tests
                 Assert.Equal(snapshot.QuestionId, snapshot.OriginalQuestionId);
                 Assert.Equal(2, live.TotalPoints);
                 Assert.Equal("7", snapshot.Answer.SubmittedAnswer);
-                var historical = await service.LoadAsync(Guid.Parse("aaaaaaaa-0000-0000-0000-000000000002"));
+                var historical = await LoadAttemptAsync(db, Guid.Parse("aaaaaaaa-0000-0000-0000-000000000002"));
                 Assert.Null(historical.StudentId);
                 Assert.Null(historical.TestId);
                 Assert.NotEqual(Guid.Empty, historical.StudentReference);
@@ -129,6 +129,10 @@ namespace Meth.Tests
                 await db.Database.EnsureDeletedAsync();
             }
         }
+
+        private static Task<Meth.Models.TestAttempt> LoadAttemptAsync(ApplicationDbContext db, Guid id) =>
+            db.TestAttempts.Include(attempt => attempt.Questions).ThenInclude(question => question.Answer)
+                .SingleAsync(attempt => attempt.Id == id);
 
         private const string LegacyData = """
             SET QUOTED_IDENTIFIER ON;
