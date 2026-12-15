@@ -1,4 +1,5 @@
 using Meth.Data;
+using Meth.Data.Seeding;
 using Meth.Identity;
 using Meth.Services;
 using Microsoft.AspNetCore.Identity;
@@ -12,6 +13,7 @@ namespace Meth
         {
             var provisionAdmin = args.Length > 0 && args[0] == "--provision-admin";
             var provisionTeacher = args.Length > 0 && args[0] == "--provision-teacher";
+            var seedExamples = args.Length > 0 && args[0] == "--seed-examples";
             if (provisionTeacher && (args.Length < 2 || args[1].StartsWith("--")))
             {
                 Console.Error.WriteLine("Usage: --provision-teacher <email>");
@@ -19,7 +21,7 @@ namespace Meth
                 return;
             }
 
-            var configurationArgs = provisionTeacher ? args[2..] : provisionAdmin ? args[1..] : args;
+            var configurationArgs = provisionTeacher ? args[2..] : provisionAdmin || seedExamples ? args[1..] : args;
             var builder = WebApplication.CreateBuilder(configurationArgs);
 
             // Add services to the container.
@@ -38,6 +40,24 @@ namespace Meth
             builder.Services.AddScoped<StudentRegistrationService>();
 
             var app = builder.Build();
+
+            if (seedExamples)
+            {
+                await using (app)
+                {
+                    await using var scope = app.Services.CreateAsyncScope();
+                    try
+                    {
+                        Console.WriteLine(await ExampleContentSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>()));
+                    }
+                    catch (InvalidOperationException exception)
+                    {
+                        Console.Error.WriteLine(exception.Message);
+                        Environment.ExitCode = 1;
+                    }
+                }
+                return;
+            }
 
             if (provisionAdmin || provisionTeacher)
             {

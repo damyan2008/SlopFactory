@@ -1,0 +1,716 @@
+{
+  "topics": [
+    {
+      "id": "bade4dad-7a8f-486b-bdf8-5c3b1e60e959",
+      "name": "Linear equations"
+    },
+    {
+      "id": "d0044355-f5b9-4206-aefe-cb10435becad",
+      "name": "Quadratic equations"
+    },
+    {
+      "id": "0448ee4c-cbac-4a58-bc3e-7eb931dcf37b",
+      "name": "Algebraic expressions"
+    },
+    {
+      "id": "c58f00d8-5775-4d56-8e1a-749a7e5031fe",
+      "name": "Arithmetic"
+    },
+    {
+      "id": "6712c854-6e72-4991-a4ad-3e29dd7e9080",
+      "name": "Roots"
+    },
+    {
+      "id": "4c85dc42-9794-46de-9b01-fe205e4e84db",
+      "name": "Number sets"
+    },
+    {
+      "id": "3482bf4d-99dc-4a0e-9df9-0b090bb52c99",
+      "name": "Geometry"
+    },
+    {
+      "id": "3db9c4f7-d3db-4e9d-beb5-3f8b9c6f1834",
+      "name": "Trigonometry"
+    },
+    {
+      "id": "e8c0d4fd-ae2d-4d09-ad80-0972f24aeb3f",
+      "name": "Sequences"
+    },
+    {
+      "id": "795ef2a7-128c-4578-81ce-60357436c9de",
+      "name": "Combinatorics and probability"
+    },
+    {
+      "id": "f75c013c-e3ca-45fe-873d-73ba6539109e",
+      "name": "Statistics"
+    },
+    {
+      "id": "86121db6-52f3-4d2a-a907-0ac0cd572ee5",
+      "name": "Inequalities"
+    },
+    {
+      "id": "fbcea76d-35d3-4bfd-810e-983ba289d72c",
+      "name": "Logarithms"
+    },
+    {
+      "id": "0aa8c5bb-c577-4dba-ab88-276df110a5c6",
+      "name": "Derivatives"
+    }
+  ],
+  "questions": [
+    {
+      "id": "1f83793a-7f57-4be5-91c8-aba13fdbf5f8",
+      "topicId": "bade4dad-7a8f-486b-bdf8-5c3b1e60e959",
+      "type": "SingleChoice",
+      "text": "Solve $2x+3=11$. What is $x$?",
+      "difficulty": "Easy",
+      "maxPoints": 1,
+      "answerConfig": {
+        "options": [
+          {
+            "key": "A",
+            "text": "$x=3$"
+          },
+          {
+            "key": "B",
+            "text": "$x=4$"
+          },
+          {
+            "key": "C",
+            "text": "$x=7$"
+          },
+          {
+            "key": "D",
+            "text": "$x=14$"
+          }
+        ],
+        "correct": "B"
+      },
+      "hints": [
+        "Get the term with $x$ alone on one side first."
+      ],
+      "solution": [
+        "Subtract 3 from both sides: $2x=8$.",
+        "Divide both sides by 2: $x=4$. The correct option is B."
+      ]
+    },
+    {
+      "id": "5f538fe1-1744-4e0c-a001-4ea0a11c6d79",
+      "topicId": "c58f00d8-5775-4d56-8e1a-749a7e5031fe",
+      "type": "Numeric",
+      "text": "Evaluate $(-2)^3 + 5\\cdot 3$. Enter a number without units.",
+      "difficulty": "Easy",
+      "maxPoints": 2,
+      "answerConfig": {
+        "values": [
+          "7"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "Powers come first, then multiplication, then addition.",
+        "An odd power of a negative number is negative."
+      ],
+      "solution": [
+        "Evaluate the power: $(-2)^3=-8$.",
+        "Multiply: $5\\cdot 3=15$.",
+        "Add: $-8+15=7$. The answer is 7."
+      ]
+    },
+    {
+      "id": "e6160f03-5a7e-4c75-82fb-c077a9b502c2",
+      "topicId": "bade4dad-7a8f-486b-bdf8-5c3b1e60e959",
+      "type": "Numeric",
+      "text": "Solve $4x=3$. Enter $x$ as a decimal or a fraction.",
+      "difficulty": "Easy",
+      "maxPoints": 2,
+      "answerConfig": {
+        "values": [
+          "3/4"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "Divide both sides by the coefficient of $x$."
+      ],
+      "solution": [
+        "Divide both sides by 4: $$x=\\frac{3}{4}$$",
+        "The answer is 3/4, which is the same as 0.75."
+      ]
+    },
+    {
+      "id": "2bc3dd59-dbe4-4022-9e1c-e087746100e3",
+      "topicId": "6712c854-6e72-4991-a4ad-3e29dd7e9080",
+      "type": "Numeric",
+      "text": "Estimate $\\sqrt{6.25}$ to within $0.1$.",
+      "difficulty": "Medium",
+      "maxPoints": 3,
+      "answerConfig": {
+        "values": [
+          "2.5"
+        ],
+        "tolerance": "0.1"
+      },
+      "hints": [
+        "Find two consecutive whole numbers whose squares lie on either side of $6.25$.",
+        "Try the number halfway between them."
+      ],
+      "solution": [
+        "$2^2=4$ and $3^2=9$, so $2<\\sqrt{6.25}<3$.",
+        "Check the midpoint: $2.5^2=6.25$.",
+        "The answer is 2.5; any value from 2.4 to 2.6 is accepted."
+      ]
+    },
+    {
+      "id": "27c64ecb-a06e-4fcd-9fd2-31d2d7478c35",
+      "topicId": "d0044355-f5b9-4206-aefe-cb10435becad",
+      "type": "Numeric",
+      "text": "Solve $x^2 = 9$. Enter one solution.",
+      "difficulty": "Medium",
+      "maxPoints": 2,
+      "answerConfig": {
+        "values": [
+          "3",
+          "-3"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "Which numbers give 9 when multiplied by themselves?",
+        "A negative number squared is positive."
+      ],
+      "solution": [
+        "Move everything to one side and factor: $x^2-9=(x-3)(x+3)=0$.",
+        "The solutions are $x=3$ and $x=-3$. Either 3 or -3 is a correct answer."
+      ]
+    },
+    {
+      "id": "44bbf3da-22c3-49da-aa65-579faa2b4213",
+      "topicId": "c58f00d8-5775-4d56-8e1a-749a7e5031fe",
+      "type": "Numeric",
+      "text": "Calculate $\\dfrac{1}{3}$ rounded to two decimal places.",
+      "difficulty": "Easy",
+      "maxPoints": 2,
+      "answerConfig": {
+        "values": [
+          "0.33"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "Carry out the division to three decimal places.",
+        "The third decimal digit decides whether to round up or down."
+      ],
+      "solution": [
+        "Divide: $\\dfrac{1}{3}=0.333\\ldots$",
+        "The third decimal digit is 3, which is less than 5, so round down. The answer is 0.33."
+      ]
+    },
+    {
+      "id": "cb550bf8-400f-4bba-a3bf-4683ed369dca",
+      "topicId": "0448ee4c-cbac-4a58-bc3e-7eb931dcf37b",
+      "type": "ShortText",
+      "text": "Simplify $\\dfrac{x^2-1}{x-1}$ for $x \\neq 1$. Write the result in the form $x+a$.",
+      "difficulty": "Hard",
+      "maxPoints": 2,
+      "answerConfig": {
+        "answers": [
+          "x+1",
+          "1+x"
+        ],
+        "caseSensitive": false
+      },
+      "hints": [
+        "The numerator is a difference of two squares.",
+        "Look for a factor that the numerator and the denominator share."
+      ],
+      "solution": [
+        "Factor the numerator: $x^2-1=(x-1)(x+1)$.",
+        "Cancel the common factor, which is not zero because $x \\neq 1$: $$\\frac{(x-1)(x+1)}{x-1}=x+1$$",
+        "The answer is x+1."
+      ]
+    },
+    {
+      "id": "fa60df26-de75-435c-b6ba-6fbc9c9238cc",
+      "topicId": "4c85dc42-9794-46de-9b01-fe205e4e84db",
+      "type": "ShortText",
+      "text": "Which capital letter denotes the set of natural numbers in the standard notation?",
+      "difficulty": "Easy",
+      "maxPoints": 1,
+      "answerConfig": {
+        "answers": [
+          "N"
+        ],
+        "caseSensitive": true
+      },
+      "hints": [
+        "The integers are denoted by $\\mathbb{Z}$ and the rational numbers by $\\mathbb{Q}$."
+      ],
+      "solution": [
+        "The natural numbers $1, 2, 3, \\ldots$ are written as $\\mathbb{N}$. The answer is N."
+      ]
+    },
+    {
+      "id": "94076d46-10ce-4ebe-b8df-10f208779a47",
+      "topicId": "3db9c4f7-d3db-4e9d-beb5-3f8b9c6f1834",
+      "type": "SingleChoice",
+      "text": "What is the value of $\\sin 30^\\circ$?",
+      "difficulty": "Easy",
+      "maxPoints": 1,
+      "answerConfig": {
+        "options": [
+          {
+            "key": "A",
+            "text": "$\\dfrac{1}{2}$"
+          },
+          {
+            "key": "B",
+            "text": "$\\dfrac{\\sqrt{2}}{2}$"
+          },
+          {
+            "key": "C",
+            "text": "$\\dfrac{\\sqrt{3}}{2}$"
+          },
+          {
+            "key": "D",
+            "text": "$1$"
+          }
+        ],
+        "correct": "A"
+      },
+      "hints": [
+        "Draw an equilateral triangle with side 2 and one of its altitudes."
+      ],
+      "solution": [
+        "The altitude of an equilateral triangle with side 2 makes a right triangle with hypotenuse 2 and an angle of $30^\\circ$ opposite a side of length 1.",
+        "Sine is the opposite side over the hypotenuse: $\\sin 30^\\circ=\\dfrac{1}{2}$. The correct option is A."
+      ]
+    },
+    {
+      "id": "db17446b-0b3d-43a6-837b-8a6f189e230e",
+      "topicId": "3482bf4d-99dc-4a0e-9df9-0b090bb52c99",
+      "type": "Numeric",
+      "text": "The legs of a right triangle are $6$ cm and $8$ cm long. Find the length of the hypotenuse in centimetres. Enter a number without units.",
+      "difficulty": "Easy",
+      "maxPoints": 2,
+      "answerConfig": {
+        "values": [
+          "10"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "Use the Pythagorean theorem: $a^2+b^2=c^2$."
+      ],
+      "solution": [
+        "By the Pythagorean theorem, $c^2=6^2+8^2=36+64=100$.",
+        "The length is positive, so $c=\\sqrt{100}=10$. The answer is 10."
+      ]
+    },
+    {
+      "id": "9d504ef0-dd71-447c-a55e-8987d2887218",
+      "topicId": "3482bf4d-99dc-4a0e-9df9-0b090bb52c99",
+      "type": "Numeric",
+      "text": "A circle has radius $3$ cm. Calculate its area in square centimetres, using $\\pi \\approx 3.14$. Do not round the result. Enter a number without units.",
+      "difficulty": "Easy",
+      "maxPoints": 2,
+      "answerConfig": {
+        "values": [
+          "28.26"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "The area of a circle is $S=\\pi r^2$."
+      ],
+      "solution": [
+        "Substitute $r=3$: $S=\\pi\\cdot 3^2=9\\pi$.",
+        "With $\\pi \\approx 3.14$, $S \\approx 9\\cdot 3.14=28.26$. The answer is 28.26."
+      ]
+    },
+    {
+      "id": "04170354-6290-43b0-8e67-f20655f83ee1",
+      "topicId": "3db9c4f7-d3db-4e9d-beb5-3f8b9c6f1834",
+      "type": "Numeric",
+      "text": "The angle $\\alpha$ is acute and $\\sin\\alpha=\\dfrac{3}{5}$. Find $\\cos\\alpha$. Enter a decimal or a fraction.",
+      "difficulty": "Medium",
+      "maxPoints": 2,
+      "answerConfig": {
+        "values": [
+          "4/5"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "Use the identity $\\sin^2\\alpha+\\cos^2\\alpha=1$.",
+        "The cosine of an acute angle is positive."
+      ],
+      "solution": [
+        "From $\\sin^2\\alpha+\\cos^2\\alpha=1$ we get $\\cos^2\\alpha=1-\\dfrac{9}{25}=\\dfrac{16}{25}$.",
+        "Because $\\alpha$ is acute, $\\cos\\alpha>0$, so $\\cos\\alpha=\\dfrac{4}{5}$. The answer is 4/5, which is the same as 0.8."
+      ]
+    },
+    {
+      "id": "66fb3672-fc27-4519-ac91-2482e9193ac7",
+      "topicId": "3482bf4d-99dc-4a0e-9df9-0b090bb52c99",
+      "type": "SingleChoice",
+      "text": "In triangle $ABC$, $AB=5$, $AC=8$ and $\\angle BAC=60^\\circ$. What is the length of $BC$?",
+      "difficulty": "Medium",
+      "maxPoints": 3,
+      "answerConfig": {
+        "options": [
+          {
+            "key": "A",
+            "text": "$\\sqrt{129}$"
+          },
+          {
+            "key": "B",
+            "text": "$\\sqrt{89}$"
+          },
+          {
+            "key": "C",
+            "text": "$7$"
+          },
+          {
+            "key": "D",
+            "text": "$13$"
+          }
+        ],
+        "correct": "C"
+      },
+      "hints": [
+        "Two sides and the angle between them are known. Which theorem gives the third side?",
+        "The law of cosines: $BC^2=AB^2+AC^2-2\\cdot AB\\cdot AC\\cdot\\cos\\angle BAC$."
+      ],
+      "solution": [
+        "By the law of cosines, $$BC^2=5^2+8^2-2\\cdot 5\\cdot 8\\cdot\\cos 60^\\circ$$",
+        "Since $\\cos 60^\\circ=\\dfrac{1}{2}$, $BC^2=25+64-40=49$.",
+        "The length is positive, so $BC=7$. The correct option is C."
+      ]
+    },
+    {
+      "id": "003f76d0-fddd-4174-aa18-ac6486a43205",
+      "topicId": "f75c013c-e3ca-45fe-873d-73ba6539109e",
+      "type": "Numeric",
+      "text": "Find the arithmetic mean of the numbers $4, 7, 7, 10, 12$.",
+      "difficulty": "Easy",
+      "maxPoints": 1,
+      "answerConfig": {
+        "values": [
+          "8"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "Add all the numbers, then divide by how many there are."
+      ],
+      "solution": [
+        "The sum is $4+7+7+10+12=40$.",
+        "There are 5 numbers, so the mean is $\\dfrac{40}{5}=8$. The answer is 8."
+      ]
+    },
+    {
+      "id": "c6cbf855-81b8-4c8d-b895-a421e6992f89",
+      "topicId": "e8c0d4fd-ae2d-4d09-ad80-0972f24aeb3f",
+      "type": "Numeric",
+      "text": "In an arithmetic sequence $a_1=3$ and the common difference is $d=4$. Find $a_{10}$.",
+      "difficulty": "Easy",
+      "maxPoints": 2,
+      "answerConfig": {
+        "values": [
+          "39"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "The general term is $a_n=a_1+(n-1)d$."
+      ],
+      "solution": [
+        "Use $a_n=a_1+(n-1)d$ with $n=10$.",
+        "$a_{10}=3+9\\cdot 4=3+36=39$. The answer is 39."
+      ]
+    },
+    {
+      "id": "f9e2f67d-319d-45fd-8458-61642e6723fd",
+      "topicId": "795ef2a7-128c-4578-81ce-60357436c9de",
+      "type": "Numeric",
+      "text": "A fair six-sided die is rolled once. What is the probability of getting a number greater than $4$? Enter a fraction.",
+      "difficulty": "Easy",
+      "maxPoints": 2,
+      "answerConfig": {
+        "values": [
+          "1/3"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "Divide the number of favourable outcomes by the number of all outcomes."
+      ],
+      "solution": [
+        "There are 6 equally likely outcomes, and 2 of them are greater than 4: the numbers 5 and 6.",
+        "$P=\\dfrac{2}{6}=\\dfrac{1}{3}$. The answer is 1/3."
+      ]
+    },
+    {
+      "id": "09e86e33-ff16-4c82-8a07-325105af425b",
+      "topicId": "795ef2a7-128c-4578-81ce-60357436c9de",
+      "type": "SingleChoice",
+      "text": "In how many ways can $3$ students be chosen from a group of $8$ when the order does not matter?",
+      "difficulty": "Medium",
+      "maxPoints": 2,
+      "answerConfig": {
+        "options": [
+          {
+            "key": "A",
+            "text": "$24$"
+          },
+          {
+            "key": "B",
+            "text": "$56$"
+          },
+          {
+            "key": "C",
+            "text": "$336$"
+          },
+          {
+            "key": "D",
+            "text": "$512$"
+          }
+        ],
+        "correct": "B"
+      },
+      "hints": [
+        "The order does not matter, so count combinations.",
+        "$\\dbinom{n}{k}=\\dfrac{n!}{k!\\,(n-k)!}$"
+      ],
+      "solution": [
+        "The number of combinations is $$\\binom{8}{3}=\\frac{8!}{3!\\cdot 5!}=\\frac{8\\cdot 7\\cdot 6}{3\\cdot 2\\cdot 1}$$",
+        "$\\dfrac{336}{6}=56$. The correct option is B."
+      ]
+    },
+    {
+      "id": "9bb97777-ae4c-49b8-81df-cd0a219f92ad",
+      "topicId": "e8c0d4fd-ae2d-4d09-ad80-0972f24aeb3f",
+      "type": "Numeric",
+      "text": "Calculate the sum $$\\sum_{k=1}^{5} 2\\cdot 3^{k-1}$$",
+      "difficulty": "Medium",
+      "maxPoints": 3,
+      "answerConfig": {
+        "values": [
+          "242"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "The terms form a geometric sequence. Find its first term and its ratio.",
+        "For $q \\neq 1$, $S_n=b_1\\cdot\\dfrac{q^n-1}{q-1}$."
+      ],
+      "solution": [
+        "The terms form a geometric sequence with $b_1=2$, $q=3$ and $n=5$.",
+        "$$S_5=2\\cdot\\frac{3^5-1}{3-1}=3^5-1$$",
+        "$3^5-1=243-1=242$. The answer is 242."
+      ]
+    },
+    {
+      "id": "bcb3f699-76e9-4e4f-89f5-0aa794dbc872",
+      "topicId": "0aa8c5bb-c577-4dba-ab88-276df110a5c6",
+      "type": "ShortText",
+      "text": "Find the derivative $f'(x)$ of $f(x)=x^2+3x-5$. Write the result in the form $ax+b$.",
+      "difficulty": "Medium",
+      "maxPoints": 2,
+      "answerConfig": {
+        "answers": [
+          "2x+3",
+          "3+2x"
+        ],
+        "caseSensitive": false
+      },
+      "hints": [
+        "The derivative of $x^n$ is $n\\cdot x^{n-1}$.",
+        "The derivative of a constant is zero."
+      ],
+      "solution": [
+        "Differentiate term by term: $(x^2)'=2x$, $(3x)'=3$ and $(5)'=0$.",
+        "Add the results: $f'(x)=2x+3$. The answer is 2x+3."
+      ]
+    },
+    {
+      "id": "9ae18930-23e4-415b-9010-a7b4de6f499d",
+      "topicId": "86121db6-52f3-4d2a-a907-0ac0cd572ee5",
+      "type": "SingleChoice",
+      "text": "Solve the inequality $x^2-5x+6<0$.",
+      "difficulty": "Medium",
+      "maxPoints": 2,
+      "answerConfig": {
+        "options": [
+          {
+            "key": "A",
+            "text": "$x<2$"
+          },
+          {
+            "key": "B",
+            "text": "$x>3$"
+          },
+          {
+            "key": "C",
+            "text": "$x<2$ or $x>3$"
+          },
+          {
+            "key": "D",
+            "text": "$2<x<3$"
+          }
+        ],
+        "correct": "D"
+      },
+      "hints": [
+        "Factor the left side first.",
+        "A product of two factors is negative when the factors have opposite signs."
+      ],
+      "solution": [
+        "Factor: $x^2-5x+6=(x-2)(x-3)$, so the zeros are 2 and 3.",
+        "The coefficient of $x^2$ is positive, so the expression is negative only between the zeros: $2<x<3$. The correct option is D."
+      ]
+    },
+    {
+      "id": "f2e263f3-7c85-4e7a-a180-e3318ec36601",
+      "topicId": "0448ee4c-cbac-4a58-bc3e-7eb931dcf37b",
+      "type": "Numeric",
+      "text": "The numbers $x$ and $y$ satisfy $$\\begin{cases} x+y=5 \\\\ xy=6 \\end{cases}$$ Find the value of $x^2+y^2$.",
+      "difficulty": "Hard",
+      "maxPoints": 3,
+      "answerConfig": {
+        "values": [
+          "13"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "You do not need to find $x$ and $y$.",
+        "Expand $(x+y)^2$ and compare it with $x^2+y^2$."
+      ],
+      "solution": [
+        "From $(x+y)^2=x^2+2xy+y^2$ it follows that $x^2+y^2=(x+y)^2-2xy$.",
+        "Substitute: $x^2+y^2=5^2-2\\cdot 6=25-12=13$. The answer is 13."
+      ]
+    },
+    {
+      "id": "34eafc97-6a36-47ce-82a6-38a5baeae66a",
+      "topicId": "0aa8c5bb-c577-4dba-ab88-276df110a5c6",
+      "type": "Numeric",
+      "text": "Find the local minimum value of the function $f(x)=x^3-3x^2+2$.",
+      "difficulty": "Hard",
+      "maxPoints": 4,
+      "answerConfig": {
+        "values": [
+          "-2"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "Find where the derivative is zero.",
+        "Check where the derivative changes sign from negative to positive.",
+        "The question asks for the value of the function, not for $x$."
+      ],
+      "solution": [
+        "The derivative is $f'(x)=3x^2-6x=3x(x-2)$, with zeros $x=0$ and $x=2$.",
+        "For $0<x<2$ the derivative is negative and for $x>2$ it is positive, so there is a local minimum at $x=2$.",
+        "$f(2)=8-12+2=-2$. The answer is -2."
+      ]
+    },
+    {
+      "id": "bdedd90f-2917-4953-8aee-80fafe3f1c07",
+      "topicId": "fbcea76d-35d3-4bfd-810e-983ba289d72c",
+      "type": "Numeric",
+      "text": "Solve the equation $\\log_2(x-1)+\\log_2(x+1)=3$.",
+      "difficulty": "Hard",
+      "maxPoints": 4,
+      "answerConfig": {
+        "values": [
+          "3"
+        ],
+        "tolerance": "0"
+      },
+      "hints": [
+        "For which $x$ are both logarithms defined?",
+        "Use $\\log_a b+\\log_a c=\\log_a(bc)$."
+      ],
+      "solution": [
+        "Both logarithms are defined only for $x>1$.",
+        "Combine them: $\\log_2\\big((x-1)(x+1)\\big)=3$, so $x^2-1=2^3=8$.",
+        "Then $x^2=9$, which gives $x=3$ or $x=-3$.",
+        "Only $x=3$ satisfies $x>1$. The answer is 3."
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "05676c21-e775-4f21-860c-de12a316c21e",
+      "title": "Equations and expressions",
+      "description": "Linear and quadratic equations, and simplifying an expression.",
+      "difficulty": "Medium",
+      "isPublished": true,
+      "questionIds": [
+        "1f83793a-7f57-4be5-91c8-aba13fdbf5f8",
+        "e6160f03-5a7e-4c75-82fb-c077a9b502c2",
+        "27c64ecb-a06e-4fcd-9fd2-31d2d7478c35",
+        "cb550bf8-400f-4bba-a3bf-4683ed369dca"
+      ]
+    },
+    {
+      "id": "1fda8ad3-25d2-4c11-900d-991e3da99f50",
+      "title": "Numbers and calculations",
+      "description": "Order of operations, rounding, estimating a root, and number sets.",
+      "difficulty": "Easy",
+      "isPublished": true,
+      "questionIds": [
+        "fa60df26-de75-435c-b6ba-6fbc9c9238cc",
+        "5f538fe1-1744-4e0c-a001-4ea0a11c6d79",
+        "44bbf3da-22c3-49da-aa65-579faa2b4213",
+        "2bc3dd59-dbe4-4022-9e1c-e087746100e3"
+      ]
+    },
+    {
+      "id": "fb9025fe-f9d4-4af7-92ff-fe4957b1f3dc",
+      "title": "Geometry and trigonometry",
+      "description": "Right triangles, the area of a circle, trigonometric values, and the law of cosines.",
+      "difficulty": "Medium",
+      "isPublished": true,
+      "questionIds": [
+        "94076d46-10ce-4ebe-b8df-10f208779a47",
+        "db17446b-0b3d-43a6-837b-8a6f189e230e",
+        "9d504ef0-dd71-447c-a55e-8987d2887218",
+        "04170354-6290-43b0-8e67-f20655f83ee1",
+        "66fb3672-fc27-4519-ac91-2482e9193ac7"
+      ]
+    },
+    {
+      "id": "12bdfa7e-9e12-439b-8f3d-a0daab4e6b52",
+      "title": "Sequences, probability and statistics",
+      "description": "Averages, arithmetic and geometric sequences, probability, and combinations.",
+      "difficulty": "Medium",
+      "isPublished": true,
+      "questionIds": [
+        "003f76d0-fddd-4174-aa18-ac6486a43205",
+        "c6cbf855-81b8-4c8d-b895-a421e6992f89",
+        "f9e2f67d-319d-45fd-8458-61642e6723fd",
+        "09e86e33-ff16-4c82-8a07-325105af425b",
+        "9bb97777-ae4c-49b8-81df-cd0a219f92ad"
+      ]
+    },
+    {
+      "id": "d84bf5a4-b1d4-4ff6-8919-12dcf70792dd",
+      "title": "Advanced algebra and functions",
+      "description": "Inequalities, systems, logarithms, and derivatives.",
+      "difficulty": "Hard",
+      "isPublished": true,
+      "questionIds": [
+        "bcb3f699-76e9-4e4f-89f5-0aa794dbc872",
+        "9ae18930-23e4-415b-9010-a7b4de6f499d",
+        "cb550bf8-400f-4bba-a3bf-4683ed369dca",
+        "f2e263f3-7c85-4e7a-a180-e3318ec36601",
+        "34eafc97-6a36-47ce-82a6-38a5baeae66a",
+        "bdedd90f-2917-4953-8aee-80fafe3f1c07"
+      ]
+    }
+  ]
+}
