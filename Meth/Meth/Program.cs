@@ -35,6 +35,7 @@ namespace Meth
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddRazorPages();
             builder.Services.AddScoped<AttemptService>();
+            builder.Services.AddScoped<TestCatalogueService>();
             builder.Services.AddScoped<StudentRegistrationService>();
 
             var app = builder.Build();

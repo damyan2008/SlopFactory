@@ -1,0 +1,33 @@
+@page
+@model Meth.Pages.Tests.IndexModel
+@{
+    ViewData["Title"] = "Tests";
+}
+
+<h1>Tests</h1>
+
+@if (Model.Tests.Count == 0)
+{
+    <div class="border rounded p-4 text-center">
+        <h2 class="h5">No tests available yet</h2>
+        <p class="mb-0">Tests will appear here when they are published.</p>
+    </div>
+}
+else
+{
+    <ul class="list-unstyled row row-cols-1 row-cols-md-2 g-3">
+        @foreach (var test in Model.Tests)
+        {
+            <li class="col">
+                <article class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">
+                            <a asp-page="/Tests/Details" asp-route-id="@test.Id">@test.Title</a>
+                        </h2>
+                        <partial name="_TestSummary" model="test" />
+                    </div>
+                </article>
+            </li>
+        }
+    </ul>
+}
