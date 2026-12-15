@@ -1,5 +1,6 @@
 ﻿using Meth.Models;
 using Meth.Validation;
+using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,24 @@ namespace Meth.Data
         public DbSet<Test> Tests => Set<Test>();
         public DbSet<Question> Questions => Set<Question>();
         public DbSet<TestQuestion> TestQuestions => Set<TestQuestion>();
+        public DbSet<TestAttempt> TestAttempts => Set<TestAttempt>();
+        public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
+        public DbSet<AttemptAnswer> AttemptAnswers => Set<AttemptAnswer>();
+
+        /// <summary>Copies and saves a complete test snapshot in one transaction.</summary>
+        public async Task<TestAttempt> CreateAttemptAsync(
+            string studentId, int testId, DateTime startedAtUtc, CancellationToken cancellationToken = default)
+        {
+            await using var transaction = await Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+            var test = await Tests.AsNoTracking()
+                .Include(test => test.Questions).ThenInclude(link => link.Question).ThenInclude(question => question.Topic)
+                .SingleAsync(test => test.Id == testId, cancellationToken);
+            var attempt = TestAttempt.Create(studentId, test, startedAtUtc);
+            TestAttempts.Add(attempt);
+            await SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return attempt;
+        }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

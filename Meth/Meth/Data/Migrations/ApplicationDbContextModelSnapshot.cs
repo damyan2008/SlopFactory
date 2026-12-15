@@ -22,6 +22,102 @@ namespace Meth.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Meth.Models.AttemptAnswer", b =>
+                {
+                    b.Property<Guid>("AttemptQuestionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("PointsAwarded")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SubmittedAnswer")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("AttemptQuestionId");
+
+                    b.ToTable("AttemptAnswers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AttemptAnswers_NotBlank", "[SubmittedAnswer] IS NULL OR LEN([SubmittedAnswer]) > 0");
+
+                            t.HasCheckConstraint("CK_AttemptAnswers_Points", "([PointsAwarded] IS NULL OR [PointsAwarded] BETWEEN 0 AND 20) AND ([SubmittedAnswer] IS NOT NULL OR [PointsAwarded] IS NULL OR [PointsAwarded] = 0)");
+                        });
+                });
+
+            modelBuilder.Entity("Meth.Models.AttemptQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AnswerConfig")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<short>("ContractVersion")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Hints")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MaxPoints")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OriginalQuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("QuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Solution")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("TopicName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("AttemptId", "OriginalQuestionId")
+                        .IsUnique();
+
+                    b.HasIndex("AttemptId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("AttemptQuestions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AttemptQuestions_Content", "[Position] >= 1 AND [MaxPoints] BETWEEN 1 AND 20 AND [Difficulty] BETWEEN 1 AND 3 AND [ContractVersion] >= 1 AND LEN([Text]) > 0 AND LEN([TopicName]) > 0");
+
+                            t.HasCheckConstraint("CK_AttemptQuestions_Json", "ISJSON([AnswerConfig]) = 1 AND LEFT(LTRIM([AnswerConfig]), 1) = N'{' AND ISJSON([Hints]) = 1 AND LEFT(LTRIM([Hints]), 1) = N'[' AND ISJSON([Solution]) = 1 AND LEFT(LTRIM([Solution]), 1) = N'['");
+
+                            t.HasCheckConstraint("CK_AttemptQuestions_Type", "[Type] IN (N'SingleChoice', N'Numeric', N'ShortText')");
+                        });
+                });
+
             modelBuilder.Entity("Meth.Models.Question", b =>
                 {
                     b.Property<int>("Id")
@@ -72,7 +168,7 @@ namespace Meth.Data.Migrations
 
                     b.HasIndex("TopicId", "Difficulty");
 
-                    b.ToTable("Questions", t =>
+                    b.ToTable("Questions", null, t =>
                         {
                             t.HasCheckConstraint("CK_Questions_AnswerConfig_Json", "CASE WHEN ISJSON([AnswerConfig]) <> 1 THEN 0 WHEN LEFT(LTRIM([AnswerConfig]), 1) <> N'{' THEN 0 ELSE 1 END = 1");
 
@@ -124,11 +220,84 @@ namespace Meth.Data.Migrations
 
                     b.HasIndex("IsPublished", "Difficulty");
 
-                    b.ToTable("Tests", t =>
+                    b.ToTable("Tests", null, t =>
                         {
                             t.HasCheckConstraint("CK_Tests_Difficulty", "[Difficulty] BETWEEN 1 AND 3");
 
                             t.HasCheckConstraint("CK_Tests_Title_NotBlank", "LEN([Title]) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Meth.Models.TestAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxPoints")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OriginalTestId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuestionCount")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("StudentId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("StudentReference")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("TestId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("TotalPoints")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OriginalTestId");
+
+                    b.HasIndex("TestId");
+
+                    b.HasIndex("StudentId", "CompletedAtUtc");
+
+                    b.ToTable("TestAttempts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TestAttempts_Content", "LEN([Title]) > 0 AND LEN([StudentReference]) > 0 AND [QuestionCount] > 0 AND [MaxPoints] >= [QuestionCount] AND [Difficulty] BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("CK_TestAttempts_State", "([State] = N'Active' AND [CompletedAtUtc] IS NULL AND [TotalPoints] IS NULL) OR ([State] = N'Finalized' AND [CompletedAtUtc] IS NOT NULL AND [CompletedAtUtc] >= [StartedAtUtc] AND [TotalPoints] IS NOT NULL AND [TotalPoints] BETWEEN 0 AND [MaxPoints])");
                         });
                 });
 
@@ -150,7 +319,7 @@ namespace Meth.Data.Migrations
                     b.HasIndex("TestId", "Position")
                         .IsUnique();
 
-                    b.ToTable("TestQuestions", t =>
+                    b.ToTable("TestQuestions", null, t =>
                         {
                             t.HasCheckConstraint("CK_TestQuestions_Position", "[Position] >= 1");
                         });
@@ -174,7 +343,7 @@ namespace Meth.Data.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Topics", t =>
+                    b.ToTable("Topics", null, t =>
                         {
                             t.HasCheckConstraint("CK_Topics_Name_NotBlank", "LEN([Name]) > 0");
                         });
@@ -382,6 +551,29 @@ namespace Meth.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Meth.Models.AttemptAnswer", b =>
+                {
+                    b.HasOne("Meth.Models.AttemptQuestion", null)
+                        .WithOne("Answer")
+                        .HasForeignKey("Meth.Models.AttemptAnswer", "AttemptQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Meth.Models.AttemptQuestion", b =>
+                {
+                    b.HasOne("Meth.Models.TestAttempt", null)
+                        .WithMany("Questions")
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Meth.Models.Question", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("Meth.Models.Question", b =>
                 {
                     b.HasOne("Meth.Models.Topic", "Topic")
@@ -391,6 +583,19 @@ namespace Meth.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Topic");
+                });
+
+            modelBuilder.Entity("Meth.Models.TestAttempt", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Meth.Models.Test", null)
+                        .WithMany()
+                        .HasForeignKey("TestId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Meth.Models.TestQuestion", b =>
@@ -463,12 +668,23 @@ namespace Meth.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Meth.Models.AttemptQuestion", b =>
+                {
+                    b.Navigation("Answer")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Meth.Models.Question", b =>
                 {
                     b.Navigation("TestQuestions");
                 });
 
             modelBuilder.Entity("Meth.Models.Test", b =>
+                {
+                    b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("Meth.Models.TestAttempt", b =>
                 {
                     b.Navigation("Questions");
                 });
