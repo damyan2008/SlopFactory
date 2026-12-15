@@ -178,10 +178,14 @@ namespace Meth.Data.Migrations
 
                     b.ToTable("AttemptAnswers", null, t =>
                         {
+                            t.HasTrigger("TR_AttemptAnswers_Scoring");
+
                             t.HasCheckConstraint("CK_AttemptAnswers_NotBlank", "[SubmittedAnswer] IS NULL OR LEN([SubmittedAnswer]) > 0");
 
                             t.HasCheckConstraint("CK_AttemptAnswers_Points", "([PointsAwarded] IS NULL OR [PointsAwarded] BETWEEN 0 AND 20) AND ([SubmittedAnswer] IS NOT NULL OR [PointsAwarded] IS NULL OR [PointsAwarded] = 0)");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("Meth.Models.AttemptQuestion", b =>
@@ -477,10 +481,14 @@ namespace Meth.Data.Migrations
 
                     b.ToTable("TestAttempts", null, t =>
                         {
+                            t.HasTrigger("TR_TestAttempts_Lifecycle");
+
                             t.HasCheckConstraint("CK_TestAttempts_Content", "LEN([Title]) > 0 AND [QuestionCount] > 0 AND [MaxPoints] >= [QuestionCount] AND [Difficulty] BETWEEN 1 AND 3");
 
                             t.HasCheckConstraint("CK_TestAttempts_State", "([State] = N'Active' AND [CompletedAtUtc] IS NULL AND [TotalPoints] IS NULL) OR ([State] = N'Finalized' AND [CompletedAtUtc] IS NOT NULL AND [CompletedAtUtc] >= [StartedAtUtc] AND [TotalPoints] IS NOT NULL AND [TotalPoints] BETWEEN 0 AND [MaxPoints])");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("Meth.Models.TestQuestion", b =>

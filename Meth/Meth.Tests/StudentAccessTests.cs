@@ -334,9 +334,11 @@ namespace Meth.Tests
             await db.SaveChangesAsync();
             var activeA = TestAttempt.Create(studentA.Id, test, DateTime.UtcNow);
             var finalA = TestAttempt.Create(studentA.Id, test, DateTime.UtcNow);
-            finalA.FinalizeAttempt(finalA.Questions.ToDictionary(question => question.Id, _ => 0), DateTime.UtcNow);
             var activeB = TestAttempt.Create(studentB.Id, test, DateTime.UtcNow);
             db.TestAttempts.AddRange(activeA, finalA, activeB);
+            await db.SaveChangesAsync();
+            // Attempts are created Active; finalizing is a separate save.
+            finalA.FinalizeAttempt(finalA.Questions.ToDictionary(question => question.Id, _ => 0), DateTime.UtcNow);
             await db.SaveChangesAsync();
             return new Scenario(studentA.Id, studentB.Id, teacherA.Id, teacherB.Id, admin.Id, parent.Id,
                 classA.Id, classB.Id, test.Id, activeA.Id, activeA.Questions.Single().Id, finalA.Id,
