@@ -3,6 +3,7 @@ using Meth.Data.Seeding;
 using Meth.Identity;
 using Meth.Models;
 using Meth.Services;
+using Meth.Validation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Meth.Tests
@@ -105,7 +106,7 @@ namespace Meth.Tests
                 await db.SaveChangesAsync();
             }
 
-            var error = await Assert.ThrowsAsync<InvalidOperationException>(SeedAsync);
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(() => SeedAsync());
 
             Assert.Contains("already exists", error.Message);
             await using var reloaded = fixture.CreateContext();
@@ -113,10 +114,167 @@ namespace Meth.Tests
             Assert.False(await reloaded.Questions.AnyAsync());
         }
 
-        private async Task SeedAsync()
+        [Fact]
+        public async Task Seeding_unchanged_content_again_changes_nothing()
+        {
+            await SeedAsync();
+            var before = await ReadContentAsync();
+
+            await SeedAsync();
+
+            Assert.Equal(before, await ReadContentAsync());
+        }
+
+        [Fact]
+        public async Task Changed_content_is_applied_without_touching_active_or_submitted_attempts()
+        {
+            await SeedAsync();
+            var content = ExampleContent.Load();
+            var test = content.Tests[0];
+            Guid activeId, submittedId;
+            await using (var db = fixture.CreateContext())
+            {
+                var student = new ApplicationUser { UserName = "student" };
+                db.Users.Add(student);
+                await db.SaveChangesAsync();
+                var service = new AttemptService(db);
+                var active = await service.CreateAsync(student.Id, test.Id, DateTime.UtcNow);
+                active.SaveAnswer(active.Questions.First().Id, "A");
+                var submitted = await service.CreateAsync(student.Id, test.Id, DateTime.UtcNow);
+                var answered = submitted.Questions.First();
+                submitted.SaveAnswer(answered.Id, "B");
+                submitted.FinalizeAttempt(
+                    submitted.Questions.ToDictionary(question => question.Id, question => question == answered ? question.MaxPoints : 0),
+                    DateTime.UtcNow);
+                await db.SaveChangesAsync();
+                (activeId, submittedId) = (active.Id, submitted.Id);
+            }
+            var activeBefore = await ReadAttemptAsync(activeId);
+            var submittedBefore = await ReadAttemptAsync(submittedId);
+
+            var changedId = test.QuestionIds[1];
+            var changedTest = test with { Title = "New title", QuestionIds = test.QuestionIds.SkipLast(1).Reverse().ToList() };
+            var changed = new ExampleContent(
+                content.Topics.Select(topic => topic with { Name = "New " + topic.Name }).ToList(),
+                content.Questions.Select(question => question.Id != changedId ? question : question with
+                {
+                    Text = "New text",
+                    MaxPoints = 5,
+                    AnswerConfig = JsonSerializer.SerializeToElement(new { values = new[] { "1" } })
+                }).ToList(),
+                content.Tests.Select(item => item.Id == test.Id ? changedTest : item).ToList());
+            await SeedAsync(changed);
+
+            await AssertOrderAsync(changedTest);
+            await using (var db = fixture.CreateContext())
+            {
+                Assert.Equal("New title", (await db.Tests.SingleAsync(item => item.Id == test.Id)).Title);
+                var question = await db.Questions.Include(item => item.Topic).SingleAsync(item => item.Id == changedId);
+                Assert.Equal(("New text", 5), (question.Text, question.MaxPoints));
+                Assert.StartsWith("New ", question.Topic.Name);
+                Assert.Equal(content.Questions.Count, await db.Questions.CountAsync());
+            }
+            Assert.Equal(activeBefore, await ReadAttemptAsync(activeId));
+            Assert.Equal(submittedBefore, await ReadAttemptAsync(submittedId));
+        }
+
+        [Fact]
+        public async Task Seeding_completes_a_partially_populated_dataset()
+        {
+            await SeedAsync();
+            var before = await ReadContentAsync();
+            var content = ExampleContent.Load();
+            await using (var db = fixture.CreateContext())
+            {
+                // Leaves one test without some links, one test missing, and one topic missing with its questions.
+                var topicId = content.Topics[0].Id;
+                db.TestQuestions.RemoveRange(await db.TestQuestions.Where(link => link.Question.TopicId == topicId).ToListAsync());
+                db.Tests.Remove(await db.Tests.Include(test => test.Questions).SingleAsync(test => test.Id == content.Tests[1].Id));
+                await db.SaveChangesAsync();
+                db.Questions.RemoveRange(await db.Questions.Where(question => question.TopicId == topicId).ToListAsync());
+                db.Topics.Remove(await db.Topics.SingleAsync(topic => topic.Id == topicId));
+                await db.SaveChangesAsync();
+            }
+            Assert.NotEqual(before, await ReadContentAsync());
+
+            await SeedAsync();
+
+            Assert.Equal(before, await ReadContentAsync());
+        }
+
+        [Fact]
+        public async Task Failed_seeding_saves_nothing_and_can_be_repeated()
+        {
+            var content = ExampleContent.Load();
+            var invalid = content with
+            {
+                Questions = content.Questions.Select((question, index) => index == 0 ? question with { MaxPoints = 0 } : question).ToList()
+            };
+
+            await Assert.ThrowsAsync<QuestionContentException>(() => SeedAsync(invalid));
+
+            await using (var db = fixture.CreateContext())
+            {
+                Assert.False(await db.Topics.AnyAsync());
+            }
+            await SeedAsync();
+            await using var reloaded = fixture.CreateContext();
+            Assert.Equal(content.Tests.Count, await reloaded.Tests.CountAsync());
+        }
+
+        [Fact]
+        public async Task An_example_topic_can_take_the_previous_name_of_another_example_topic()
+        {
+            await SeedAsync();
+            var content = ExampleContent.Load();
+            var topics = content.Topics.ToList();
+            topics[1] = topics[1] with { Name = topics[0].Name };
+            topics[0] = topics[0] with { Name = "Renamed topic" };
+
+            await SeedAsync(content with { Topics = topics });
+
+            await using var db = fixture.CreateContext();
+            Assert.Equal(
+                topics.Select(topic => (topic.Id, topic.Name)).Order(),
+                (await db.Topics.ToListAsync()).Select(topic => (topic.Id, topic.Name)).Order());
+        }
+
+        private async Task SeedAsync(ExampleContent? content = null)
         {
             await using var db = fixture.CreateContext();
-            await ExampleContentSeeder.SeedAsync(db);
+            await ExampleContentSeeder.SeedAsync(db, content ?? ExampleContent.Load());
+        }
+
+        private async Task<string> ReadContentAsync()
+        {
+            await using var db = fixture.CreateContext();
+            return JsonSerializer.Serialize(new
+            {
+                Topics = await db.Topics.OrderBy(topic => topic.Id)
+                    .Select(topic => new { topic.Id, topic.Name }).ToListAsync(),
+                Questions = await db.Questions.OrderBy(question => question.Id)
+                    .Select(question => new
+                    {
+                        question.Id, question.TopicId, question.Type, question.Text, question.Difficulty, question.MaxPoints,
+                        question.AnswerConfig, question.Hints, question.Solution, question.ContractVersion
+                    }).ToListAsync(),
+                Tests = await db.Tests.OrderBy(test => test.Id)
+                    .Select(test => new { test.Id, test.Title, test.Description, test.Difficulty, test.IsPublished }).ToListAsync(),
+                Links = await db.TestQuestions.OrderBy(link => link.TestId).ThenBy(link => link.Position)
+                    .Select(link => new { link.TestId, link.QuestionId, link.Position }).ToListAsync()
+            });
+        }
+
+        private async Task<string> ReadAttemptAsync(Guid id)
+        {
+            await using var db = fixture.CreateContext();
+            var attempt = await new AttemptService(db).LoadAsync(id);
+            return JsonSerializer.Serialize(new
+            {
+                attempt.TestId, attempt.Title, attempt.Description, attempt.State, attempt.CompletedAtUtc,
+                attempt.TotalPoints, attempt.MaxPoints, attempt.Revision,
+                Questions = attempt.Questions.OrderBy(question => question.Position)
+            });
         }
 
         private async Task AssertOrderAsync(ExampleTest expected)
