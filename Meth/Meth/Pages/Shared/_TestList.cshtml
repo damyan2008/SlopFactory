@@ -1,0 +1,26 @@
+@model IReadOnlyList<Meth.ViewModels.TestSummary>
+<ul class="test-list">
+    @foreach (var test in Model)
+    {
+        <li class="test-list__item">
+            <div class="test-list__main">
+                <h3 class="test-list__title"><a asp-page="/Tests/Details" asp-route-id="@test.Id">@test.Title</a></h3>
+                <p class="test-list__topics">@string.Join(", ", test.Topics)</p>
+            </div>
+            <dl class="test-facts">
+                <div>
+                    <dt>Difficulty</dt>
+                    <dd><partial name="_Difficulty" model="test.Difficulty" /></dd>
+                </div>
+                <div>
+                    <dt>Questions</dt>
+                    <dd>@test.QuestionCount</dd>
+                </div>
+                <div>
+                    <dt>Points</dt>
+                    <dd>@test.MaxPoints</dd>
+                </div>
+            </dl>
+        </li>
+    }
+</ul>

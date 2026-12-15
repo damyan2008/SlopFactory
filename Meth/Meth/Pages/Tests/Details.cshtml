@@ -4,11 +4,34 @@
     ViewData["Title"] = Model.Test.Title;
 }
 
-<p><a asp-page="/Tests/Index">All tests</a></p>
+<p><a asp-page="/Tests/Index">Back to all tests</a></p>
 <h1>@Model.Test.Title</h1>
 @if (!string.IsNullOrWhiteSpace(Model.Test.Description))
 {
-    <p>@Model.Test.Description</p>
+    <p class="page-lead">@Model.Test.Description</p>
 }
-<partial name="_TestSummary" model="Model.Test" />
-<p class="mt-2"><strong>Maximum points:</strong> @Model.Test.MaxPoints</p>
+
+<dl class="test-facts test-facts--large">
+    <div>
+        <dt>Difficulty</dt>
+        <dd><partial name="_Difficulty" model="Model.Test.Difficulty" /></dd>
+    </div>
+    <div>
+        <dt>Questions</dt>
+        <dd>@Model.Test.QuestionCount</dd>
+    </div>
+    <div>
+        <dt>Maximum points</dt>
+        <dd>@Model.Test.MaxPoints</dd>
+    </div>
+</dl>
+
+<h2>Topics</h2>
+<ul class="topic-list">
+    @foreach (var topic in Model.Test.Topics)
+    {
+        <li>@topic</li>
+    }
+</ul>
+
+<p class="notice">Solving tests online is not available yet.</p>

@@ -1,10 +1,32 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <div class="hero__text">
+        <h1>Find a test for the DZI maths exam</h1>
+        <p class="hero__lead">Search by title, then check the topics, difficulty, and maximum points of each test.</p>
+        <form method="get" asp-page="/Tests/Index" role="search">
+            <label for="search" class="form-label">Search tests</label>
+            <div class="search-row">
+                <input type="search" id="search" name="search" class="form-control" placeholder="For example, geometry"
+                       maxlength="@Meth.Models.QuestionContract.TestTitleMaxLength" />
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+    </div>
+    <partial name="_HeroGraph" />
+</section>
+
+@if (Model.Tests.Count > 0)
+{
+    <section aria-labelledby="tests-heading">
+        <div class="section-head">
+            <h2 id="tests-heading">Start with these tests</h2>
+            <a asp-page="/Tests/Index">See all tests</a>
+        </div>
+        <partial name="_TestList" model="Model.Tests" />
+    </section>
+}
