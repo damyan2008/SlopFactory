@@ -1,7 +1,7 @@
 # Example content
 
-`ExampleContent.json` holds the example topics, questions, and tests. Its questions are the
-samples from `docs/question-grading-contract.md` §9.
+`ExampleContent.json` holds the example topics, questions, and tests. It includes the samples
+from `docs/question-grading-contract.md` §9 and covers every question type and difficulty.
 
 ## Seed the database
 
@@ -26,3 +26,4 @@ the database. Other content and existing attempts are not changed.
 - The order of `questionIds` is the question order in the test.
 - Removing an item from the file does not delete it from databases that were already seeded.
 - Questions must follow the grading contract. Invalid content is rejected and nothing is saved.
+- The last solution step must state the answer. `ExampleContentTests` checks this and the rest of the file.
