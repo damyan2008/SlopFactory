@@ -1,3 +1,4 @@
+using Meth.Grading;
 using Meth.Validation;
 
 namespace Meth.Models
@@ -51,5 +52,9 @@ namespace Meth.Models
         public string Solution { get; private set; } = string.Empty;
         public short ContractVersion { get; private set; }
         public AttemptAnswer Answer { get; private set; } = null!;
+
+        /// <summary>Grades an answer using only this snapshot's rules (contract §5.4), never the live question.</summary>
+        public GradeResult Grade(string? answer) =>
+            AnswerGrader.Grade(ContractVersion, Type, AnswerConfig, MaxPoints, answer);
     }
 }

@@ -16,11 +16,18 @@ namespace Meth.Data.Configurations
         /// </summary>
         public const string LifecycleTrigger = "TR_TestAttempts_Lifecycle";
 
+        /// <summary>
+        /// The copied test content and identity columns cannot change after insert (SQL in migration
+        /// ProtectAttemptSnapshots); StudentId and TestId may still be set to NULL when the source is deleted.
+        /// </summary>
+        public const string SnapshotTrigger = "TR_TestAttempts_Snapshot";
+
         public void Configure(EntityTypeBuilder<TestAttempt> builder)
         {
             builder.ToTable("TestAttempts", table =>
             {
                 table.HasTrigger(LifecycleTrigger);
+                table.HasTrigger(SnapshotTrigger);
                 table.HasCheckConstraint("CK_TestAttempts_State",
                     "([State] = N'Active' AND [CompletedAtUtc] IS NULL AND [TotalPoints] IS NULL) OR " +
                     "([State] = N'Finalized' AND [CompletedAtUtc] IS NOT NULL AND [CompletedAtUtc] >= [StartedAtUtc] AND [TotalPoints] IS NOT NULL AND [TotalPoints] BETWEEN 0 AND [MaxPoints])");

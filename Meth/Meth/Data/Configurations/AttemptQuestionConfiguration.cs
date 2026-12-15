@@ -7,10 +7,17 @@ namespace Meth.Data.Configurations
 {
     public class AttemptQuestionConfiguration : IEntityTypeConfiguration<AttemptQuestion>
     {
+        /// <summary>
+        /// Snapshot rows are written once: only QuestionId (the SET NULL link to the source) may change, and an
+        /// attempt cannot gain questions beyond its QuestionCount (SQL in migration ProtectAttemptSnapshots).
+        /// </summary>
+        public const string SnapshotTrigger = "TR_AttemptQuestions_Snapshot";
+
         public void Configure(EntityTypeBuilder<AttemptQuestion> builder)
         {
             builder.ToTable("AttemptQuestions", table =>
             {
+                table.HasTrigger(SnapshotTrigger);
                 table.HasCheckConstraint("CK_AttemptQuestions_Content",
                     $"[Position] >= 1 AND [MaxPoints] BETWEEN {QuestionContract.MinMaxPoints} AND {QuestionContract.MaxMaxPoints} AND [Difficulty] BETWEEN 1 AND 3 AND " +
                     "[ContractVersion] >= 1 AND LEN([Text]) > 0 AND LEN([TopicName]) > 0");

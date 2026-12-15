@@ -1,3 +1,5 @@
+using Meth.Grading;
+
 namespace Meth.Models
 {
     /// <summary>A student's independent test sitting, with immutable content and stored results.</summary>
@@ -61,6 +63,19 @@ namespace Meth.Models
             }
             attempt.MaxPoints = checked(attempt._questions.Sum(question => question.MaxPoints));
             return attempt;
+        }
+
+        /// <summary>
+        /// Grades every saved answer against the attempt's own snapshot, keyed by attempt question ID.
+        /// Questions and answers must be loaded.
+        /// </summary>
+        public IReadOnlyDictionary<Guid, GradeResult> GradeSavedAnswers()
+        {
+            if (_questions.Count != QuestionCount || _questions.Any(question => question.Answer is null))
+            {
+                throw new InvalidOperationException("Load all attempt questions and answers before grading the attempt.");
+            }
+            return _questions.ToDictionary(question => question.Id, question => question.Grade(question.Answer.SubmittedAnswer));
         }
 
         public void SaveAnswer(Guid attemptQuestionId, string? answer)
