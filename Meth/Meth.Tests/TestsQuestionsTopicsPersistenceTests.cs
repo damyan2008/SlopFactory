@@ -30,7 +30,7 @@ namespace Meth.Tests
         [Fact]
         public void Test_with_ordered_questions_and_topics_round_trips()
         {
-            int testId;
+            Guid testId;
             using (var db = fixture.CreateContext())
             {
                 var algebra = new Topic { Name = Unique("Linear equations") };
@@ -143,7 +143,8 @@ namespace Meth.Tests
 
             var values = new Dictionary<string, string>
             {
-                ["[TopicId]"] = topic.Id.ToString(),
+                ["[Id]"] = "NEWID()",
+                ["[TopicId]"] = $"'{topic.Id}'",
                 ["[Type]"] = "N'Numeric'",
                 ["[Text]"] = "N'What is $1+1$?'",
                 ["[Difficulty]"] = "1",
@@ -163,8 +164,8 @@ namespace Meth.Tests
         {
             var error = Assert.Throws<SqlException>(() => ExecuteSql(
                 """
-                INSERT INTO [Questions] ([TopicId], [Type], [Text], [Difficulty], [MaxPoints], [AnswerConfig], [Solution])
-                VALUES (-1, N'Numeric', N'x', 1, 1, N'{"values":["2"]}', N'["2"]')
+                INSERT INTO [Questions] ([Id], [TopicId], [Type], [Text], [Difficulty], [MaxPoints], [AnswerConfig], [Solution])
+                VALUES (NEWID(), NEWID(), N'Numeric', N'x', 1, 1, N'{"values":["2"]}', N'["2"]')
                 """));
             Assert.Contains("FK_Questions_Topics_TopicId", error.Message);
         }
@@ -172,7 +173,7 @@ namespace Meth.Tests
         [Fact]
         public void Topic_and_question_in_use_cannot_be_deleted_but_deleting_a_test_removes_its_links()
         {
-            int topicId, questionId, testId;
+            Guid topicId, questionId, testId;
             using (var db = fixture.CreateContext())
             {
                 var topic = new Topic { Name = Unique("Delete rules") };

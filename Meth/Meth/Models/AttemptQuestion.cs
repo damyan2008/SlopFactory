@@ -10,7 +10,7 @@ namespace Meth.Models
         internal AttemptQuestion(Guid attemptId, TestQuestion link)
         {
             var question = link.Question;
-            if (question is null || question.Id <= 0 || question.Topic is null)
+            if (question is null || question.Id == Guid.Empty || question.Topic is null)
             {
                 throw new ArgumentException("The saved question and its topic must be loaded.", nameof(link));
             }
@@ -38,8 +38,8 @@ namespace Meth.Models
 
         public Guid Id { get; private set; } = Guid.NewGuid();
         public Guid AttemptId { get; private set; }
-        public int? QuestionId { get; private set; }
-        public int OriginalQuestionId { get; private set; }
+        public Guid? QuestionId { get; private set; }
+        public Guid OriginalQuestionId { get; private set; }
         public int Position { get; private set; }
         public QuestionType Type { get; private set; }
         public string Text { get; private set; } = string.Empty;

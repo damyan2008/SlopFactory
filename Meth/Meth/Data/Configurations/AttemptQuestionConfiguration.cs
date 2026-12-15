@@ -12,7 +12,7 @@ namespace Meth.Data.Configurations
             builder.ToTable("AttemptQuestions", table =>
             {
                 table.HasCheckConstraint("CK_AttemptQuestions_Content",
-                    "[Position] >= 1 AND [MaxPoints] BETWEEN 1 AND 20 AND [Difficulty] BETWEEN 1 AND 3 AND " +
+                    $"[Position] >= 1 AND [MaxPoints] BETWEEN {QuestionContract.MinMaxPoints} AND {QuestionContract.MaxMaxPoints} AND [Difficulty] BETWEEN 1 AND 3 AND " +
                     "[ContractVersion] >= 1 AND LEN([Text]) > 0 AND LEN([TopicName]) > 0");
                 table.HasCheckConstraint("CK_AttemptQuestions_Type", "[Type] IN (N'SingleChoice', N'Numeric', N'ShortText')");
                 table.HasCheckConstraint("CK_AttemptQuestions_Json",
@@ -29,7 +29,6 @@ namespace Meth.Data.Configurations
             builder.HasOne<Question>().WithMany().HasForeignKey(question => question.QuestionId).OnDelete(DeleteBehavior.SetNull);
             builder.HasOne(question => question.Answer).WithOne()
                 .HasForeignKey<AttemptAnswer>(answer => answer.AttemptQuestionId).OnDelete(DeleteBehavior.Cascade);
-            builder.Navigation(question => question.Answer).AutoInclude();
 
             foreach (var property in builder.Metadata.GetProperties())
             {

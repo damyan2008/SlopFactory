@@ -21,9 +21,9 @@ namespace Meth.Tests
             using var app = CreateApp();
             using var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
             await using var scope = app.Services.CreateAsyncScope();
-            var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-            var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-            var user = new IdentityUser { UserName = UniqueEmail(), EmailConfirmed = true };
+            var roles = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = new ApplicationUser { UserName = UniqueEmail(), EmailConfirmed = true };
             Assert.True((await users.CreateAsync(user)).Succeeded);
             Assert.True((await users.AddToRoleAsync(user, AppRoles.Parent)).Succeeded);
 
@@ -46,7 +46,7 @@ namespace Meth.Tests
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
             Assert.Contains("/Account/RegisterConfirmation", response.Headers.Location!.OriginalString);
             await using var scope = app.Services.CreateAsyncScope();
-            var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var user = await users.FindByEmailAsync(email);
             Assert.NotNull(user);
             Assert.Equal(new[] { AppRoles.Student }, await users.GetRolesAsync(user));
@@ -89,7 +89,7 @@ namespace Meth.Tests
 
             Assert.Contains("was granted", await IdentityBootstrap.ProvisionTeacherAsync(services, $"  {email.ToUpperInvariant()}  "));
             Assert.Contains("already has", await IdentityBootstrap.ProvisionTeacherAsync(services, email));
-            var users = services.GetRequiredService<UserManager<IdentityUser>>();
+            var users = services.GetRequiredService<UserManager<ApplicationUser>>();
             var user = await users.FindByEmailAsync(email);
             Assert.NotNull(user);
             Assert.Equal(new[] { AppRoles.Student, AppRoles.Teacher }, (await users.GetRolesAsync(user)).Order());
@@ -102,7 +102,7 @@ namespace Meth.Tests
             await Assert.ThrowsAsync<InvalidOperationException>(
                 () => IdentityBootstrap.ProvisionTeacherAsync(services, "invalid-email"));
 
-            var duplicate = new IdentityUser { UserName = UniqueEmail(), Email = email };
+            var duplicate = new ApplicationUser { UserName = UniqueEmail(), Email = email };
             Assert.True((await users.CreateAsync(duplicate)).Succeeded);
             var ambiguous = await Assert.ThrowsAsync<InvalidOperationException>(
                 () => IdentityBootstrap.ProvisionTeacherAsync(services, email));
@@ -121,7 +121,7 @@ namespace Meth.Tests
                     services.ConfigureDbContext<ApplicationDbContext>(options => options.UseSqlServer(fixture.ConnectionString));
                     if (rejectStudentAssignment)
                     {
-                        services.AddScoped<UserManager<IdentityUser>, RejectStudentRoleUserManager>();
+                        services.AddScoped<UserManager<ApplicationUser>, RejectStudentRoleUserManager>();
                     }
                 });
             });
@@ -149,18 +149,18 @@ namespace Meth.Tests
         private static string UniqueEmail() => $"identity-{Guid.NewGuid():N}@example.test";
 
         private sealed class RejectStudentRoleUserManager(
-            IUserStore<IdentityUser> store,
+            IUserStore<ApplicationUser> store,
             IOptions<IdentityOptions> options,
-            IPasswordHasher<IdentityUser> passwordHasher,
-            IEnumerable<IUserValidator<IdentityUser>> userValidators,
-            IEnumerable<IPasswordValidator<IdentityUser>> passwordValidators,
+            IPasswordHasher<ApplicationUser> passwordHasher,
+            IEnumerable<IUserValidator<ApplicationUser>> userValidators,
+            IEnumerable<IPasswordValidator<ApplicationUser>> passwordValidators,
             ILookupNormalizer normalizer,
             IdentityErrorDescriber errors,
             IServiceProvider services,
-            ILogger<UserManager<IdentityUser>> logger)
-            : UserManager<IdentityUser>(store, options, passwordHasher, userValidators, passwordValidators, normalizer, errors, services, logger)
+            ILogger<UserManager<ApplicationUser>> logger)
+            : UserManager<ApplicationUser>(store, options, passwordHasher, userValidators, passwordValidators, normalizer, errors, services, logger)
         {
-            public override Task<IdentityResult> AddToRoleAsync(IdentityUser user, string role)
+            public override Task<IdentityResult> AddToRoleAsync(ApplicationUser user, string role)
             {
                 return Task.FromResult(IdentityResult.Failed(new IdentityError
                 {

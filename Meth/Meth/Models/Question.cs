@@ -9,9 +9,9 @@ namespace Meth.Models
     /// </summary>
     public class Question
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; } = Guid.NewGuid();
 
-        public int TopicId { get; set; }
+        public Guid TopicId { get; set; }
         public Topic Topic { get; set; } = null!;
 
         public QuestionType Type { get; set; }

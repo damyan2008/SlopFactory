@@ -11,7 +11,7 @@ namespace Meth.Data.Configurations
             builder.ToTable("AttemptAnswers", table =>
             {
                 table.HasCheckConstraint("CK_AttemptAnswers_Points",
-                    "([PointsAwarded] IS NULL OR [PointsAwarded] BETWEEN 0 AND 20) AND " +
+                    $"([PointsAwarded] IS NULL OR [PointsAwarded] BETWEEN 0 AND {QuestionContract.MaxMaxPoints}) AND " +
                     "([SubmittedAnswer] IS NOT NULL OR [PointsAwarded] IS NULL OR [PointsAwarded] = 0)");
                 table.HasCheckConstraint("CK_AttemptAnswers_NotBlank", "[SubmittedAnswer] IS NULL OR LEN([SubmittedAnswer]) > 0");
             });

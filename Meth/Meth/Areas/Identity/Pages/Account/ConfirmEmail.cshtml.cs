@@ -1,3 +1,4 @@
+using Meth.Identity;
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 using System.Text;
@@ -12,16 +13,16 @@ namespace Meth.Areas.Identity.Pages.Account
     [AllowAnonymous]
     public class ConfirmEmailModel : PageModel
     {
-        private readonly UserManager<IdentityUser> _userManager;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public ConfirmEmailModel(UserManager<IdentityUser> userManager)
+        public ConfirmEmailModel(UserManager<ApplicationUser> userManager)
         {
             _userManager = userManager;
         }
 
         public string? StatusMessage { get; private set; }
 
-        public async Task<IActionResult> OnGetAsync(string? userId, string? code)
+        public async Task<IActionResult> OnGetAsync(Guid? userId, string? code)
         {
             if (userId == null || code == null)
             {
@@ -37,7 +38,7 @@ namespace Meth.Areas.Identity.Pages.Account
                 return BadRequest();
             }
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _userManager.FindByIdAsync(userId.Value.ToString());
             if (user == null)
             {
                 return NotFound();

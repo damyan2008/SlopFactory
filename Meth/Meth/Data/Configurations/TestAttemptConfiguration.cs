@@ -1,3 +1,4 @@
+using Meth.Identity;
 using Meth.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -16,19 +17,16 @@ namespace Meth.Data.Configurations
                     "([State] = N'Active' AND [CompletedAtUtc] IS NULL AND [TotalPoints] IS NULL) OR " +
                     "([State] = N'Finalized' AND [CompletedAtUtc] IS NOT NULL AND [CompletedAtUtc] >= [StartedAtUtc] AND [TotalPoints] IS NOT NULL AND [TotalPoints] BETWEEN 0 AND [MaxPoints])");
                 table.HasCheckConstraint("CK_TestAttempts_Content",
-                    "LEN([Title]) > 0 AND LEN([StudentReference]) > 0 AND [QuestionCount] > 0 AND [MaxPoints] >= [QuestionCount] AND [Difficulty] BETWEEN 1 AND 3");
+                    "LEN([Title]) > 0 AND [QuestionCount] > 0 AND [MaxPoints] >= [QuestionCount] AND [Difficulty] BETWEEN 1 AND 3");
             });
             builder.HasKey(attempt => attempt.Id);
-            builder.Property(attempt => attempt.StudentId).HasMaxLength(450);
-            builder.Property(attempt => attempt.StudentReference).HasMaxLength(450).IsRequired();
             builder.Property(attempt => attempt.Title).HasMaxLength(QuestionContract.TestTitleMaxLength).IsRequired();
             builder.Property(attempt => attempt.Description).HasMaxLength(QuestionContract.TestDescriptionMaxLength);
             builder.Property(attempt => attempt.State).HasConversion<string>().HasMaxLength(20);
             builder.Property(attempt => attempt.Revision).IsConcurrencyToken();
-            builder.HasOne<IdentityUser>().WithMany().HasForeignKey(attempt => attempt.StudentId).OnDelete(DeleteBehavior.SetNull);
+            builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(attempt => attempt.StudentId).OnDelete(DeleteBehavior.SetNull);
             builder.HasOne<Test>().WithMany().HasForeignKey(attempt => attempt.TestId).OnDelete(DeleteBehavior.SetNull);
             builder.HasMany(attempt => attempt.Questions).WithOne().HasForeignKey(question => question.AttemptId).OnDelete(DeleteBehavior.Cascade);
-            builder.Navigation(attempt => attempt.Questions).AutoInclude();
             builder.HasIndex(attempt => new { attempt.StudentId, attempt.CompletedAtUtc });
             builder.HasIndex(attempt => attempt.OriginalTestId);
 

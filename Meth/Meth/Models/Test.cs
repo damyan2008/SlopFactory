@@ -6,7 +6,7 @@ namespace Meth.Models
     /// </summary>
     public class Test
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; } = Guid.NewGuid();
 
         /// <summary>Non-blank, at most <see cref="QuestionContract.TestTitleMaxLength"/> characters.</summary>
         public string Title { get; set; } = string.Empty;

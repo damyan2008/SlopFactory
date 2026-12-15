@@ -1,11 +1,5 @@
 namespace Meth.Models
 {
-    public enum AttemptState
-    {
-        Active,
-        Finalized
-    }
-
     /// <summary>A student's independent test sitting, with immutable content and stored results.</summary>
     public class TestAttempt
     {
@@ -14,10 +8,10 @@ namespace Meth.Models
         private TestAttempt() { }
 
         public Guid Id { get; private set; } = Guid.NewGuid();
-        public string? StudentId { get; private set; }
-        public string StudentReference { get; private set; } = string.Empty;
-        public int? TestId { get; private set; }
-        public int OriginalTestId { get; private set; }
+        public Guid? StudentId { get; private set; }
+        public Guid StudentReference { get; private set; }
+        public Guid? TestId { get; private set; }
+        public Guid OriginalTestId { get; private set; }
         public string Title { get; private set; } = string.Empty;
         public string? Description { get; private set; }
         public Difficulty Difficulty { get; private set; }
@@ -31,12 +25,15 @@ namespace Meth.Models
         public IReadOnlyCollection<AttemptQuestion> Questions => _questions.AsReadOnly();
 
         /// <summary>Pass a saved test with its ordered questions and their topics loaded.</summary>
-        public static TestAttempt Create(string studentId, Test test, DateTime startedAtUtc)
+        public static TestAttempt Create(Guid studentId, Test test, DateTime startedAtUtc)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(studentId);
+            if (studentId == Guid.Empty)
+            {
+                throw new ArgumentException("A student ID is required.", nameof(studentId));
+            }
             ArgumentNullException.ThrowIfNull(test);
             RequireUtc(startedAtUtc);
-            if (test.Id <= 0 || test.Questions.Count == 0)
+            if (test.Id == Guid.Empty || test.Questions.Count == 0)
             {
                 throw new ArgumentException("A saved test with at least one loaded question is required.", nameof(test));
             }

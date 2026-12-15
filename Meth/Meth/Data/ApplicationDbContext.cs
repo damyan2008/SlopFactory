@@ -1,13 +1,13 @@
-﻿using Meth.Models;
+using Meth.Identity;
+using Meth.Models;
 using Meth.Validation;
-using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Meth.Data
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
+    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser, ApplicationRole, Guid, ApplicationUserClaim, IdentityUserRole<Guid>, IdentityUserLogin<Guid>, ApplicationRoleClaim, IdentityUserToken<Guid>>(options)
     {
         public DbSet<Topic> Topics => Set<Topic>();
         public DbSet<Test> Tests => Set<Test>();
@@ -17,33 +17,9 @@ namespace Meth.Data
         public DbSet<AttemptQuestion> AttemptQuestions => Set<AttemptQuestion>();
         public DbSet<AttemptAnswer> AttemptAnswers => Set<AttemptAnswer>();
 
-        /// <summary>Copies and saves a complete test snapshot in one transaction.</summary>
-        public async Task<TestAttempt> CreateAttemptAsync(
-            string studentId, int testId, DateTime startedAtUtc, CancellationToken cancellationToken = default)
-        {
-            await using var transaction = await Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-            var test = await Tests.AsNoTracking()
-                .Include(test => test.Questions).ThenInclude(link => link.Question).ThenInclude(question => question.Topic)
-                .SingleAsync(test => test.Id == testId, cancellationToken);
-            var attempt = TestAttempt.Create(studentId, test, startedAtUtc);
-            TestAttempts.Add(attempt);
-            await SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return attempt;
-        }
-
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);   // Identity tables
-
-            // Match the existing Identity schema even when the context is created without AddDefaultIdentity.
-            var logins = builder.Entity<IdentityUserLogin<string>>();
-            logins.Property(login => login.LoginProvider).HasMaxLength(128);
-            logins.Property(login => login.ProviderKey).HasMaxLength(128);
-
-            var tokens = builder.Entity<IdentityUserToken<string>>();
-            tokens.Property(token => token.LoginProvider).HasMaxLength(128);
-            tokens.Property(token => token.Name).HasMaxLength(128);
 
             builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         }

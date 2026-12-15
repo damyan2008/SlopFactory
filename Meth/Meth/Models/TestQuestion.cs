@@ -6,10 +6,10 @@ namespace Meth.Models
     /// </summary>
     public class TestQuestion
     {
-        public int TestId { get; set; }
+        public Guid TestId { get; set; }
         public Test Test { get; set; } = null!;
 
-        public int QuestionId { get; set; }
+        public Guid QuestionId { get; set; }
         public Question Question { get; set; } = null!;
 
         /// <summary>1-based order of the question within the test. Unique per test.</summary>

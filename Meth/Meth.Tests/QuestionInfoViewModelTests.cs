@@ -127,7 +127,7 @@ namespace Meth.Tests
         {
             var question = new Question
             {
-                Id = 42,
+                Id = Guid.Parse("00000000-0000-0000-0000-000000000042"),
                 Topic = new Topic { Name = "Percentages" },
                 Difficulty = Difficulty.Easy,
                 Hints = Hints,
@@ -136,7 +136,7 @@ namespace Meth.Tests
 
             var model = QuestionInfoViewModel.FromQuestion(question, QuestionViewContext.PracticeAfterSubmit);
 
-            Assert.Equal("q42", model.DomId);
+            Assert.Equal($"q{question.Id}", model.DomId);
             Assert.Equal("Percentages", model.TopicName);
             Assert.Equal(Difficulty.Easy, model.Difficulty);
             Assert.True(model.HasHints);
@@ -146,7 +146,7 @@ namespace Meth.Tests
         [Fact]
         public void FromQuestion_requires_loaded_topic()
         {
-            var question = new Question { Id = 1, Topic = null! };
+            var question = new Question { Id = Guid.NewGuid(), Topic = null! };
 
             Assert.Throws<ArgumentException>(() =>
                 QuestionInfoViewModel.FromQuestion(question, QuestionViewContext.Review));

@@ -11,14 +11,14 @@ namespace Meth.Identity
         public static async Task EnsureRolesAsync(IServiceProvider services)
         {
             var db = services.GetRequiredService<ApplicationDbContext>();
-            var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
+            var roles = services.GetRequiredService<RoleManager<ApplicationRole>>();
             await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             foreach (var role in new[] { AppRoles.Student, AppRoles.Parent, AppRoles.Teacher, AppRoles.Admin })
             {
                 if (!await roles.RoleExistsAsync(role))
                 {
-                    EnsureSucceeded(await roles.CreateAsync(new IdentityRole(role)), $"create the {role} role");
+                    EnsureSucceeded(await roles.CreateAsync(new ApplicationRole(role)), $"create the {role} role");
                 }
             }
 
@@ -34,7 +34,7 @@ namespace Meth.Identity
             }
 
             var db = services.GetRequiredService<ApplicationDbContext>();
-            var users = services.GetRequiredService<UserManager<IdentityUser>>();
+            var users = services.GetRequiredService<UserManager<ApplicationUser>>();
             await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             var normalizedEmail = users.NormalizeEmail(email);
@@ -74,7 +74,7 @@ namespace Meth.Identity
             }
 
             var db = services.GetRequiredService<ApplicationDbContext>();
-            var users = services.GetRequiredService<UserManager<IdentityUser>>();
+            var users = services.GetRequiredService<UserManager<ApplicationUser>>();
             await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             var admin = await users.FindByNameAsync(email);
@@ -87,7 +87,7 @@ namespace Meth.Identity
                 }
 
                 // This account is created by a trusted operator running the provisioning command.
-                admin = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
+                admin = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };
                 EnsureSucceeded(await users.CreateAsync(admin, password), "create the admin account");
                 EnsureSucceeded(await users.AddToRoleAsync(admin, AppRoles.Admin), "assign the Admin role");
             }
