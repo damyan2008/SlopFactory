@@ -9,10 +9,18 @@ namespace Meth.Data.Configurations
 {
     public class TestAttemptConfiguration : IEntityTypeConfiguration<TestAttempt>
     {
+        /// <summary>
+        /// Enforces the lifecycle across tables (SQL in migration EnforceAttemptLifecycle): attempts are inserted Active;
+        /// Active → Finalized requires every attempt question to have a scored answer summing to TotalPoints;
+        /// Finalized is terminal (no reopening or rescoring).
+        /// </summary>
+        public const string LifecycleTrigger = "TR_TestAttempts_Lifecycle";
+
         public void Configure(EntityTypeBuilder<TestAttempt> builder)
         {
             builder.ToTable("TestAttempts", table =>
             {
+                table.HasTrigger(LifecycleTrigger);
                 table.HasCheckConstraint("CK_TestAttempts_State",
                     "([State] = N'Active' AND [CompletedAtUtc] IS NULL AND [TotalPoints] IS NULL) OR " +
                     "([State] = N'Finalized' AND [CompletedAtUtc] IS NOT NULL AND [CompletedAtUtc] >= [StartedAtUtc] AND [TotalPoints] IS NOT NULL AND [TotalPoints] BETWEEN 0 AND [MaxPoints])");

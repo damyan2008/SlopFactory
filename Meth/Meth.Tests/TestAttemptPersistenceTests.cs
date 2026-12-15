@@ -11,43 +11,142 @@ namespace Meth.Tests
     public class TestAttemptPersistenceTests(SqlServerDatabaseFixture fixture) : IClassFixture<SqlServerDatabaseFixture>
     {
         [Fact]
-        public async Task Repeated_attempts_and_different_students_round_trip_with_drafts_and_final_scores()
+        public async Task Active_and_finalized_attempts_of_two_students_round_trip_as_separate_records()
         {
             var (studentId, testId) = await SeedAsync();
-            Guid firstId;
-            Guid repeatedId;
+            var otherStudentId = await SeedStudentAsync();
+            var finishedId = await CreateAttemptAsync(studentId, testId, finalize: true);
+            var repeatedId = await CreateAttemptAsync(studentId, testId);
+            var otherFinishedId = await CreateAttemptAsync(otherStudentId, testId, finalize: true, firstAnswer: "  8  ");
+            Guid otherActiveId;
             await using (var db = fixture.CreateContext())
             {
-                var test = await LoadTestAsync(db, testId);
-                var first = TestAttempt.Create(studentId, test, DateTime.UtcNow);
-                var repeated = TestAttempt.Create(studentId, test, DateTime.UtcNow);
-                var otherStudent = new ApplicationUser { UserName = Guid.NewGuid().ToString() };
-                db.Users.Add(otherStudent);
-                var other = TestAttempt.Create(otherStudent.Id, test, DateTime.UtcNow);
-                first.SaveAnswer(first.Questions.First().Id, "  7  ");
-                first.FinalizeAttempt(first.Questions.ToDictionary(question => question.Id,
-                    question => question.Position == 1 ? question.MaxPoints : 0), DateTime.UtcNow);
-                db.TestAttempts.AddRange(first, repeated, other);
+                var other = await CreateSnapshotAsync(db, otherStudentId, testId);
+                other.SaveAnswer(other.Questions.Single(question => question.Position == 2).Id, "  7  ");
                 await db.SaveChangesAsync();
-                firstId = first.Id;
-                repeatedId = repeated.Id;
+                otherActiveId = other.Id;
             }
 
             await using var reloaded = fixture.CreateContext();
-            var finished = await LoadAttemptAsync(reloaded, firstId);
+            var finished = await LoadAttemptAsync(reloaded, finishedId);
+            Assert.Equal((studentId, testId), (finished.StudentId!.Value, finished.TestId!.Value));
             Assert.Equal(AttemptState.Finalized, finished.State);
             Assert.Equal(2, finished.TotalPoints);
             Assert.Equal(5, finished.MaxPoints);
             Assert.NotNull(finished.CompletedAtUtc);
+            Assert.True(finished.CompletedAtUtc >= finished.StartedAtUtc);
             Assert.Equal(2, finished.Questions.Count);
             Assert.Equal("7", finished.Questions.Single(question => question.Position == 1).Answer.SubmittedAnswer);
             var blank = finished.Questions.Single(question => question.Position == 2).Answer;
             Assert.Null(blank.SubmittedAnswer);
             Assert.Equal(0, blank.PointsAwarded);
-            var active = await LoadAttemptAsync(reloaded, repeatedId);
-            Assert.Null(active.TotalPoints);
-            Assert.All(active.Questions, question => Assert.Null(question.Answer.PointsAwarded));
+
+            var otherFinished = await LoadAttemptAsync(reloaded, otherFinishedId);
+            Assert.Equal(otherStudentId, otherFinished.StudentId);
+            Assert.Equal(0, otherFinished.TotalPoints);
+            Assert.Equal("8", otherFinished.Questions.Single(question => question.Position == 1).Answer.SubmittedAnswer);
+
+            foreach (var (id, owner) in new[] { (repeatedId, studentId), (otherActiveId, otherStudentId) })
+            {
+                var active = await LoadAttemptAsync(reloaded, id);
+                Assert.Equal((owner, testId), (active.StudentId!.Value, active.TestId!.Value));
+                Assert.Equal(AttemptState.Active, active.State);
+                Assert.Null(active.CompletedAtUtc);
+                Assert.Null(active.TotalPoints);
+                Assert.All(active.Questions, question => Assert.Null(question.Answer.PointsAwarded));
+            }
+            Assert.Equal("7", (await LoadAttemptAsync(reloaded, otherActiveId)).Questions
+                .Single(question => question.Position == 2).Answer.SubmittedAnswer);
+
             Assert.Equal(2, await reloaded.TestAttempts.CountAsync(attempt => attempt.StudentId == studentId));
+            Assert.Equal(2, await reloaded.TestAttempts.CountAsync(attempt => attempt.StudentId == otherStudentId));
+            Assert.Equal(8, await reloaded.AttemptAnswers.CountAsync(answer => reloaded.AttemptQuestions
+                .Where(question => question.AttemptId == finishedId || question.AttemptId == repeatedId ||
+                                   question.AttemptId == otherFinishedId || question.AttemptId == otherActiveId)
+                .Select(question => question.Id).Contains(answer.AttemptQuestionId)));
+        }
+
+        [Fact]
+        public async Task Database_rejects_creating_finalized_reopening_and_rescoring()
+        {
+            var (studentId, testId) = await SeedAsync();
+            await using (var db = fixture.CreateContext())
+            {
+                var attempt = TestAttempt.Create(studentId, await LoadTestAsync(db, testId), DateTime.UtcNow);
+                attempt.FinalizeAttempt(attempt.Questions.ToDictionary(question => question.Id, _ => 0), DateTime.UtcNow);
+                db.TestAttempts.Add(attempt);
+                await AssertRejectedAsync(() => db.SaveChangesAsync(), 51000);
+            }
+
+            var id = await CreateAttemptAsync(studentId, testId, finalize: true);
+            await using var raw = fixture.CreateContext();
+            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE TestAttempts SET State = N'Active', CompletedAtUtc = NULL, TotalPoints = NULL WHERE Id = {id}"), 51001);
+            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE TestAttempts SET TotalPoints = 0 WHERE Id = {id}"), 51001);
+            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE TestAttempts SET CompletedAtUtc = SYSUTCDATETIME() WHERE Id = {id}"), 51001);
+            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE a SET PointsAwarded = 0 FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}"), 51004);
+            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE a SET SubmittedAnswer = N'9' FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}"), 51004);
+
+            var saved = await LoadAttemptAsync(raw, id);
+            Assert.Equal((AttemptState.Finalized, 2), (saved.State, saved.TotalPoints!.Value));
+            Assert.All(saved.Questions, question => Assert.NotNull(question.Answer.PointsAwarded));
+        }
+
+        [Fact]
+        public async Task Database_rejects_incomplete_or_inconsistent_finalization_and_invalid_points()
+        {
+            var (studentId, testId) = await SeedAsync();
+            var id = await CreateAttemptAsync(studentId, testId);
+            await using var raw = fixture.CreateContext();
+            // Answers are still unscored.
+            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE TestAttempts SET State = N'Finalized', CompletedAtUtc = SYSUTCDATETIME(), TotalPoints = 0 WHERE Id = {id}"), 51002);
+            // Points must be 0 or the question's own maximum (question 1 is worth 2, question 2 is worth 3).
+            await raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE a SET SubmittedAnswer = N'7' FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}");
+            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE a SET PointsAwarded = 1 FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}"), 51003);
+            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE a SET PointsAwarded = 3 FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id} AND q.Position = 1"), 51003);
+            await raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE a SET PointsAwarded = q.MaxPoints FROM AttemptAnswers a JOIN AttemptQuestions q ON q.Id = a.AttemptQuestionId WHERE q.AttemptId = {id}");
+            // The total must equal the sum of the awarded points (2 + 3).
+            await AssertRejectedAsync(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE TestAttempts SET State = N'Finalized', CompletedAtUtc = SYSUTCDATETIME(), TotalPoints = 4 WHERE Id = {id}"), 51002);
+            await raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE TestAttempts SET State = N'Finalized', CompletedAtUtc = SYSUTCDATETIME(), TotalPoints = 5 WHERE Id = {id}");
+            Assert.Equal(5, (await LoadAttemptAsync(raw, id)).TotalPoints);
+        }
+
+        [Fact]
+        public async Task Database_rejects_attempts_for_missing_tests_and_answers_for_missing_questions()
+        {
+            var (studentId, testId) = await SeedAsync();
+            var id = await CreateAttemptAsync(studentId, testId);
+            await using var raw = fixture.CreateContext();
+            await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE TestAttempts SET TestId = {Guid.NewGuid()} WHERE Id = {id}"));
+            await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => raw.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO AttemptAnswers (AttemptQuestionId) VALUES ({Guid.NewGuid()})"));
+        }
+
+        [Fact]
+        public async Task Deleting_a_finalized_attempt_removes_its_questions_and_answers()
+        {
+            var (studentId, testId) = await SeedAsync();
+            var id = await CreateAttemptAsync(studentId, testId, finalize: true);
+            await using (var db = fixture.CreateContext())
+            {
+                db.TestAttempts.Remove(await LoadAttemptAsync(db, id));
+                await db.SaveChangesAsync();
+            }
+            await using var check = fixture.CreateContext();
+            Assert.False(await check.TestAttempts.AnyAsync(attempt => attempt.Id == id));
+            Assert.False(await check.AttemptQuestions.AnyAsync(question => question.AttemptId == id));
         }
 
         [Fact]
@@ -117,6 +216,8 @@ namespace Meth.Tests
             await using var db = fixture.CreateContext();
             var test = await LoadTestAsync(db, testId);
             var attempt = TestAttempt.Create(studentId, test, DateTime.UtcNow);
+            db.TestAttempts.Add(attempt);
+            await db.SaveChangesAsync();
             Assert.Throws<ArgumentException>(() => attempt.SaveAnswer(Guid.NewGuid(), "7"));
             Assert.Throws<ArgumentException>(() => attempt.SaveAnswer(attempt.Questions.First().Id, new string('a', 201)));
             attempt.SaveAnswer(attempt.Questions.First().Id, "7");
@@ -129,7 +230,6 @@ namespace Meth.Tests
             attempt.FinalizeAttempt(scores, DateTime.UtcNow);
             Assert.Throws<InvalidOperationException>(() => attempt.SaveAnswer(attempt.Questions.First().Id, "8"));
             Assert.Throws<InvalidOperationException>(() => attempt.FinalizeAttempt(scores, DateTime.UtcNow));
-            db.TestAttempts.Add(attempt);
             await db.SaveChangesAsync();
         }
 
@@ -145,7 +245,8 @@ namespace Meth.Tests
             first.FinalizeAttempt(first.Questions.ToDictionary(question => question.Id, _ => 0), DateTime.UtcNow);
             await firstDb.SaveChangesAsync();
             stale.SaveAnswer(stale.Questions.First().Id, "7");
-            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => staleDb.SaveChangesAsync());
+            // Rejected by the finalized-answer trigger or the attempt's concurrency token; either way nothing is written.
+            await Assert.ThrowsAnyAsync<DbUpdateException>(() => staleDb.SaveChangesAsync());
             await using var check = fixture.CreateContext();
             var result = await LoadAttemptAsync(check, id);
             Assert.Equal(AttemptState.Finalized, result.State);
@@ -201,7 +302,7 @@ namespace Meth.Tests
                 question => question.Id == winnerFirst.Id ? question.MaxPoints : 0), DateTime.UtcNow);
             loser.FinalizeAttempt(loser.Questions.ToDictionary(question => question.Id, _ => 0), DateTime.UtcNow);
             await winnerDb.SaveChangesAsync();
-            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => loserDb.SaveChangesAsync());
+            await Assert.ThrowsAnyAsync<DbUpdateException>(() => loserDb.SaveChangesAsync());
             await using var check = fixture.CreateContext();
             var saved = await LoadAttemptAsync(check, id);
             Assert.Equal(2, saved.TotalPoints);
@@ -247,19 +348,38 @@ namespace Meth.Tests
             return (student.Id, test.Id);
         }
 
-        private async Task<Guid> CreateAttemptAsync(Guid studentId, Guid testId, bool finalize = false)
+        private async Task<Guid> SeedStudentAsync()
+        {
+            await using var db = fixture.CreateContext();
+            var student = new ApplicationUser { UserName = Guid.NewGuid().ToString() };
+            db.Users.Add(student);
+            await db.SaveChangesAsync();
+            return student.Id;
+        }
+
+        /// <summary>Saves an active attempt; with finalize, answers question 1 and finalizes it in a second save.</summary>
+        private async Task<Guid> CreateAttemptAsync(Guid studentId, Guid testId, bool finalize = false, string firstAnswer = "7")
         {
             await using var db = fixture.CreateContext();
             var attempt = await CreateSnapshotAsync(db, studentId, testId);
             if (finalize)
             {
                 var first = attempt.Questions.Single(question => question.Position == 1);
-                attempt.SaveAnswer(first.Id, "7");
+                attempt.SaveAnswer(first.Id, firstAnswer);
+                var correct = first.Answer.SubmittedAnswer == "7";
                 attempt.FinalizeAttempt(attempt.Questions.ToDictionary(question => question.Id,
-                    question => question.Id == first.Id ? question.MaxPoints : 0), DateTime.UtcNow);
+                    question => question.Id == first.Id && correct ? question.MaxPoints : 0), DateTime.UtcNow);
             }
             await db.SaveChangesAsync();
             return attempt.Id;
+        }
+
+        private static async Task AssertRejectedAsync(Func<Task> action, int errorNumber)
+        {
+            var exception = await Record.ExceptionAsync(action);
+            var sql = exception as Microsoft.Data.SqlClient.SqlException ?? exception?.InnerException as Microsoft.Data.SqlClient.SqlException;
+            Assert.True(sql is not null, $"Expected SQL error {errorNumber}, got {exception?.GetType().Name ?? "no exception"}: {exception?.Message}");
+            Assert.Equal(errorNumber, sql.Number);
         }
 
         private static Task<TestAttempt> LoadAttemptAsync(ApplicationDbContext db, Guid id) =>
