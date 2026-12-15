@@ -14,9 +14,10 @@ namespace Meth.Data.Seeding
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         };
 
-        public static async Task<string> SeedAsync(ApplicationDbContext db)
+        public static Task<string> SeedAsync(ApplicationDbContext db) => SeedAsync(db, ExampleContent.Load());
+
+        public static async Task<string> SeedAsync(ApplicationDbContext db, ExampleContent content)
         {
-            var content = ExampleContent.Load();
             await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             await SaveTopicsAsync(db, content.Topics);
@@ -29,14 +30,18 @@ namespace Meth.Data.Seeding
 
         private static async Task SaveTopicsAsync(ApplicationDbContext db, IReadOnlyList<ExampleTopic> topics)
         {
+            var ids = topics.Select(topic => topic.Id).ToList();
+            var names = topics.Select(topic => topic.Name).ToList();
+            var conflict = await db.Topics.AsNoTracking()
+                .FirstOrDefaultAsync(topic => names.Contains(topic.Name) && !ids.Contains(topic.Id));
+            if (conflict is not null)
+            {
+                throw new InvalidOperationException(
+                    $"A topic named '{conflict.Name}' already exists outside the example content. Rename it before seeding.");
+            }
+
             foreach (var item in topics)
             {
-                if (await db.Topics.AnyAsync(topic => topic.Name == item.Name && topic.Id != item.Id))
-                {
-                    throw new InvalidOperationException(
-                        $"A topic named '{item.Name}' already exists outside the example content. Rename it before seeding.");
-                }
-
                 var topic = await db.Topics.FindAsync(item.Id) ?? db.Topics.Add(new Topic { Id = item.Id }).Entity;
                 topic.Name = item.Name;
             }
