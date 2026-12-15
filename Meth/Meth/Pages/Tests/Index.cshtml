@@ -8,11 +8,11 @@
 
 @if (Model.Tests.Count > 0 || Model.Search is not null)
 {
-    <form method="get" asp-page="/Tests/Index" role="search" class="mb-3">
+    <form method="get" asp-page="/Tests/Index" role="search" class="catalogue-search">
         <label for="search" class="form-label">Search by title</label>
-        <div class="d-flex flex-wrap gap-2 align-items-center">
+        <div class="search-row">
             <input type="search" id="search" name="search" value="@Model.Search" maxlength="@Meth.Models.QuestionContract.TestTitleMaxLength"
-                   class="form-control w-auto flex-grow-1" />
+                   class="form-control" />
             <button type="submit" class="btn btn-primary">Search</button>
             @if (Model.Search is not null)
             {
@@ -24,33 +24,20 @@
 
 @if (Model.Tests.Count == 0 && Model.Search is not null)
 {
-    <div class="border rounded p-4 text-center">
-        <h2 class="h5 text-break">No tests match "@Model.Search"</h2>
-        <p class="mb-0">Check the spelling or try a shorter part of the title.</p>
+    <div class="empty-state">
+        <h2 class="text-break">No tests match "@Model.Search"</h2>
+        <p>Check the spelling or try a shorter part of the title.</p>
     </div>
 }
 else if (Model.Tests.Count == 0)
 {
-    <div class="border rounded p-4 text-center">
-        <h2 class="h5">No tests available yet</h2>
-        <p class="mb-0">Tests will appear here when they are published.</p>
+    <div class="empty-state">
+        <h2>No tests available yet</h2>
+        <p>Tests will appear here when they are published.</p>
     </div>
 }
 else
 {
-    <ul class="list-unstyled row row-cols-1 row-cols-md-2 g-3">
-        @foreach (var test in Model.Tests)
-        {
-            <li class="col">
-                <article class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h5 card-title">
-                            <a asp-page="/Tests/Details" asp-route-id="@test.Id">@test.Title</a>
-                        </h2>
-                        <partial name="_TestSummary" model="test" />
-                    </div>
-                </article>
-            </li>
-        }
-    </ul>
+    <h2 class="visually-hidden">@(Model.Search is null ? "All tests" : "Search results")</h2>
+    <partial name="_TestList" model="Model.Tests" />
 }

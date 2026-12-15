@@ -94,6 +94,26 @@ namespace Meth.Tests
         }
 
         [Fact]
+        public async Task Home_shows_up_to_three_available_tests_and_searches_the_catalogue()
+        {
+            Assert.DoesNotContain("Start with these tests", await client.GetStringAsync("/"));
+            foreach (var name in new[] { "First", "Second", "Third", "Zeroth" })
+            {
+                await AddTestAsync(name, isPublished: true, $"{name} topic");
+            }
+            await AddTestAsync("Draft", isPublished: false, "Draft topic");
+
+            var html = await client.GetStringAsync("/");
+
+            Assert.Contains("action=\"/Tests\"", html);
+            Assert.Contains(">First</a>", html);
+            Assert.Contains(">Third</a>", html);
+            Assert.DoesNotContain(">Zeroth</a>", html);
+            Assert.DoesNotContain("Draft", html);
+            Assert.DoesNotContain("secret", html, StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
         public async Task Search_matches_part_of_the_title_without_case_and_treats_wildcards_as_text()
         {
             var algebra = await AddTestAsync("Advanced Algebra", isPublished: true, "Algebra");
